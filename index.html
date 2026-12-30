@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#ec4899">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Painel Willyane">
+  <title>Painel Willyane — Patrimônio &amp; Renda</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <script src="./chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #121827;
+      --surface-hover: #192236;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #ec4899;
+      --primary-glow: rgba(236, 72, 153, 0.28);
+      --accent: #8b5cf6;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --red: #f43f5e;
+      --red-bg: rgba(244, 63, 94, 0.14);
+      --blue-bg: rgba(59, 130, 246, 0.15);
+      --blue: #60a5fa;
+      --radius: 18px;
+      --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-hover: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #db2777;
+      --primary-glow: rgba(219, 39, 119, 0.15);
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    body.privacy-mode .val-sensitive,
+    body.privacy-mode input[type="number"],
+    body.privacy-mode .badge {
+      filter: blur(8px) !important;
+      user-select: none !important;
+      pointer-events: none !important;
+      transition: filter 0.2s ease;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      z-index: 100;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      padding: 0 12px 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; box-shadow: 0 4px 16px var(--primary-glow);
+    }
+    .brand-title { font-weight: 700; font-size: 16px; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px; border-radius: 12px;
+      color: var(--text-muted); cursor: pointer;
+      font-size: 14px; font-weight: 500;
+      transition: all 0.2s ease; margin-bottom: 6px;
+      border: none; background: transparent; width: 100%; text-align: left;
+      white-space: nowrap;
+    }
+    .nav-item:hover { background: var(--surface-hover); color: var(--text); }
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff; box-shadow: 0 4px 14px var(--primary-glow); font-weight: 600;
+    }
+
+    .main { margin-left: 260px; flex: 1; padding: 28px 32px; max-width: 1440px; width: 100%; min-width: 0; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; gap: 12px; flex-wrap: wrap; }
+    .page-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .page-sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+    .btn {
+      padding: 9px 13px; border-radius: 11px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.2s ease; white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-hover); transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; border-color: transparent; box-shadow: 0 4px 14px var(--primary-glow); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 24px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 24px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); min-width: 0;
+    }
+    .card-hero {
+      border: 1px solid rgba(236, 72, 153, 0.35);
+      background: linear-gradient(145deg, var(--surface), rgba(236, 72, 153, 0.06));
+    }
+    .kpi-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-value { font-size: 24px; font-weight: 800; margin: 8px 0 6px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); }
+
+    .kpi-salario-linhas { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
+    .kpi-salario-mes { color: #10b981; font-weight: 700; font-size: 12px; }
+    .kpi-salario-ano { color: #10b981; font-weight: 600; font-size: 12px; opacity: 0.92; }
+
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
+    .card-title { font-size: 15px; font-weight: 700; }
+
+    .chip-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text-muted);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .chip:hover { color: var(--text); border-color: var(--primary); }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .progress-wrap { display: flex; align-items: center; gap: 8px; min-width: 110px; }
+    .progress-bar { flex: 1; height: 6px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 999px; }
+
+    .toggle-check { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); cursor: pointer; }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 10px 12px; color: var(--text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface-hover); }
+
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; display: inline-block; }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue); }
+
+    .form-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 150px; }
+    .form-group label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    input, select {
+      padding: 12px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 14px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+
+    .sim-box {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+      padding: 16px; background: var(--bg); border-radius: 14px; border: 1px solid var(--border);
+    }
+
+    .section { display: none; animation: fadeIn 0.25s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .chart-box { position: relative; height: 280px; width: 100%; }
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: var(--surface);
+      border: 1px solid var(--primary); padding: 14px 20px; border-radius: 12px;
+      box-shadow: var(--shadow); font-size: 13px; font-weight: 600; z-index: 999; display: none;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+      .sim-box { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      html, body { overflow-x: hidden; max-width: 100vw; }
+      .brand { display: none; }
+      .sidebar {
+        top: auto; bottom: 0; left: 0; right: 0;
+        width: 100vw; height: 64px;
+        flex-direction: row; align-items: center; justify-content: flex-start;
+        padding: 6px 10px; border-right: none; border-top: 1px solid var(--border);
+        overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 6px;
+        backdrop-filter: blur(14px);
+      }
+      .sidebar::-webkit-scrollbar { display: none; }
+      .nav-item { width: auto; margin-bottom: 0; padding: 8px 12px; font-size: 12px; flex-shrink: 0; }
+      .main { margin-left: 0; padding: 12px 12px 86px; width: 100vw; max-width: 100vw; overflow-x: hidden; }
+      .topbar { margin-bottom: 16px; gap: 10px; }
+      .page-title { font-size: 20px; }
+      .topbar-actions { width: 100%; }
+      .topbar-actions .btn { flex: 1 1 auto; padding: 8px 10px; font-size: 12px; min-height: 38px; }
+      .card { padding: 14px; border-radius: 14px; }
+      .grid-4 { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+      .grid-2 { grid-template-columns: 1fr !important; gap: 14px; margin-bottom: 14px; }
+      .sim-box { grid-template-columns: 1fr !important; gap: 12px; }
+      .kpi-value { font-size: 18px; }
+      .chart-box { height: 240px; width: 100%; }
+      .form-group { min-width: 100%; }
+      .btn { min-height: 40px; }
+      .toast { bottom: 78px; right: 12px; left: 12px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+          <polyline points="16 7 22 7 22 13"></polyline>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Painel Willyane</div>
+        <div class="brand-sub">Patrimônio &amp; Renda</div>
+      </div>
+    </div>
+    <button class="nav-item active" onclick="nav('visao', this)">📊 Visão Geral</button>
+    <button class="nav-item" onclick="nav('contas', this)">🏦 Contas</button>
+    <button class="nav-item" onclick="nav('salarios', this)">💼 Pague Menos</button>
+    <button class="nav-item" onclick="nav('lucros', this)">💰 Lucro &amp; Rendimento</button>
+    <button class="nav-item" onclick="nav('metas', this)">🎯 Metas &amp; Sonhos</button>
+    <button class="nav-item" onclick="nav('simulador', this)">⚖️ Simulador</button>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title" id="header-title">Visão Geral</div>
+        <div class="page-sub" id="sub-mes">Sincronizando dados...</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn" id="btn-install-pwa" style="display:none;border-color:var(--primary);color:var(--primary);" onclick="instalarApp()">📲 Instalar App</button>
+        <button class="btn" onclick="abrirRetrospectiva()">📅 Retrospectiva</button>
+        <button class="btn" onclick="abrirInformeIR()">🧾 Informe IR</button>
+        <button class="btn" onclick="copiarResumoWhatsApp()">📲 WhatsApp</button>
+        <button class="btn" id="btn-privacy" onclick="togglePrivacy()">👁️ Ocultar</button>
+        <button class="btn" id="btn-theme" onclick="toggleTheme()">🌓</button>
+        <button class="btn btn-primary" onclick="carregarDados()">🔄 Atualizar</button>
+      </div>
+    </div>
+
+    <section id="sec-visao" class="section active">
+      <div class="grid-4">
+        <div class="card card-hero">
+          <div class="kpi-label">Patrimônio Vigente</div>
+          <div class="kpi-value val-sensitive" id="kpi-patrimonio">—</div>
+          <div class="kpi-sub"><span class="badge badge-green val-sensitive" id="kpi-evol-mes">Mês: —</span></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label" id="kpi-meta-titulo">Meta 200k</div>
+          <div class="kpi-value" id="kpi-meta-pct">—</div>
+          <div style="height:6px;background:var(--bg);border-radius:999px;overflow:hidden;margin:6px 0;">
+            <div id="kpi-meta-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#ec4899,#8b5cf6);transition:width 0.4s;"></div>
+          </div>
+          <div class="kpi-sub val-sensitive" id="kpi-meta-sub">—</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Ritmo (Últimos 6M)</div>
+          <div class="kpi-value val-sensitive" id="kpi-ritmo">—</div>
+          <div class="kpi-sub val-sensitive" id="kpi-ritmo-seta">—</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Renda Acumulada (Trabalho)</div>
+          <div class="kpi-value val-sensitive" id="kpi-salario">—</div>
+          <div class="kpi-sub val-sensitive" id="kpi-salario-seta">
+            <div class="kpi-salario-linhas">
+              <span class="kpi-salario-mes" id="kpi-salario-mes">↑ + R$ 0,00 neste mês</span>
+              <span class="kpi-salario-ano" id="kpi-salario-ano">↑ R$ 0,00 no ano</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="box-alertas-visao" style="display:none;margin-bottom:20px;gap:10px;flex-direction:column;"></div>
+
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Evolução Patrimonial</span>
+            <div class="chip-group">
+              <button class="chip" onclick="setPeriodoChart(12, this)">12M</button>
+              <button class="chip active" onclick="setPeriodoChart(24, this)">24M</button>
+              <button class="chip" onclick="setPeriodoChart(0, this)">Tudo</button>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chartEvolucao"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Distribuição por Conta</span></div>
+          <div class="chart-box"><canvas id="chartContas"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🚀 Raio-X da Jornada: Patrimônio Total vs. Renda do Trabalho (Acumulado)</span>
+        </div>
+        <div class="chart-box" style="height:240px;"><canvas id="chartJornada"></canvas></div>
+      </div>
+    </section>
+
+    <section id="sec-contas" class="section">
+      <div class="card card-hero" id="box-nova-conta" style="display:none;margin-bottom:20px;">
+        <div class="card-header">
+          <span class="card-title">✨ Cadastrar Novo Investimento</span>
+          <button class="btn btn-sm" onclick="toggleBoxNovaConta()">✖ Fechar</button>
+        </div>
+        <div class="form-row" style="margin-bottom:12px;">
+          <div class="form-group">
+            <label>Nome do Banco / Instituição</label>
+            <input id="nova-conta-nome" placeholder="Ex: BTG PACTUAL ou GENIAL">
+          </div>
+          <div class="form-group">
+            <label>Tipo de Investimento</label>
+            <select id="nova-conta-tipo">
+              <option value="CDB">CDB</option>
+              <option value="Caixinha / Cofrinho">Caixinha / Cofrinho</option>
+              <option value="Conta Remunerada">Conta Remunerada</option>
+              <option value="LCI / LCA">LCI / LCA</option>
+              <option value="Outro">Outro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Taxa (% do CDI) <span style="color:var(--primary);font-size:11px;">(ex: 110 ou 65,5)</span></label>
+            <input id="nova-conta-cdi" type="number" step="0.1" placeholder="Ex: 110">
+          </div>
+          <div class="form-group">
+            <label>Liquidez</label>
+            <select id="nova-conta-liq">
+              <option value="Liquidez Diária">Liquidez Diária</option>
+              <option value="No Vencimento">No Vencimento</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="max-width:260px;">
+            <label>Valor Aportado Agora (R$)</label>
+            <input id="nova-conta-saldo" type="number" step="0.01" placeholder="0.00">
+          </div>
+          <div class="chip-group" style="margin-bottom:4px;">
+            <button type="button" class="chip" onclick="document.getElementById('nova-conta-cdi').value=100">100%</button>
+            <button type="button" class="chip" onclick="document.getElementById('nova-conta-cdi').value=105">105%</button>
+            <button type="button" class="chip" onclick="document.getElementById('nova-conta-cdi').value=110">110%</button>
+            <button type="button" class="chip" onclick="document.getElementById('nova-conta-cdi').value=115">115%</button>
+          </div>
+          <button class="btn btn-primary" onclick="criarNovaConta()" style="margin-left:auto;">✅ Criar Investimento</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <span class="card-title">Fechamento da Conta (Saldo + Lucro em 1 Lugar)</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn" onclick="toggleBoxNovaConta()">➕ Novo Investimento</button>
+            <button class="btn" onclick="abrirNovoMes()">📅 Abrir Novo Mês</button>
+          </div>
+        </div>
+        <div class="form-row" style="margin-bottom:12px;">
+          <div class="form-group">
+            <label>Conta / Instituição</label>
+            <select id="conta-nome" onchange="preencherSaldoAtual()"></select>
+          </div>
+          <div class="form-group">
+            <label>Saldo Final (R$) <span id="saldo-anterior-hint" style="color:var(--primary);font-weight:600;"></span></label>
+            <input id="conta-val" type="number" step="0.01" placeholder="0.00" oninput="verificarAvisoZero()">
+          </div>
+          <div class="form-group">
+            <label>Lucro Colhido / Sacado (R$)</label>
+            <input id="conta-lucro" type="number" step="0.01" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label>Etiqueta de Taxa</label>
+            <input id="conta-taxa" placeholder="Ex: CDB • 115% CDI">
+          </div>
+        </div>
+
+        <div id="aviso-conta-zerada" style="display:none;background:var(--red-bg);color:var(--red);padding:10px 14px;border-radius:10px;font-size:12px;font-weight:600;margin-bottom:12px;">
+          ⚠️ Saldo zerado: ao salvar, esta conta será marcada como encerrada e ocultada da lista principal (o lucro colhido acima será registrado normalmente).
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <label class="toggle-check">
+            <input type="checkbox" id="chk-diff-lucro">
+            Somar automaticamente o aumento de saldo como rendimento (ideal para Banco BV / contas sem saque)
+          </label>
+          <button class="btn btn-primary" onclick="salvarFechamentoUnificado()">💾 Salvar Fechamento</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Saldo Atual por Instituição</span>
+          <label class="toggle-check">
+            <input type="checkbox" id="chk-zeradas" onchange="renderContasTable()"> Mostrar encerradas / zeradas
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table id="tbl-contas">
+            <thead><tr><th>Instituição &amp; Taxa</th><th>Saldo Vigente</th><th>Variação Mês</th><th>Participação</th><th>Ação</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-salarios" class="section">
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header"><span class="card-title">Lançar Nova Quinzena / Extra</span></div>
+        <div class="chip-group" style="margin-bottom:12px;">
+          <button type="button" class="chip" onclick="atalhoSalario('Salário', 'Quinzena (Dia 15)')">⚡ Quinzena Dia 15</button>
+          <button type="button" class="chip" onclick="atalhoSalario('Salário', 'Fechamento Mês (Dia 30/31)')">⚡ Fechamento Dia 30</button>
+          <button type="button" class="chip" onclick="atalhoSalario('13º Salário', 'Parcela 13º Salário')">🎁 13º Salário</button>
+          <button type="button" class="chip" onclick="atalhoSalario('FGTS', 'Saque / Depósito FGTS')">🏦 FGTS</button>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="min-width:130px;flex:1;">
+            <label>Data</label>
+            <input id="sal-data" type="date">
+          </div>
+          <div class="form-group" style="min-width:130px;flex:1;">
+            <label>Tipo</label>
+            <select id="sal-tipo">
+              <option value="Salário">Salário</option>
+              <option value="13º Salário">13º Salário</option>
+              <option value="FGTS">FGTS</option>
+            </select>
+          </div>
+          <div class="form-group" style="min-width:120px;flex:1;">
+            <label>Valor (R$)</label>
+            <input id="sal-val" type="number" step="0.01" placeholder="0.00">
+          </div>
+          <div class="form-group" style="min-width:160px;flex:1.5;">
+            <label>Observação</label>
+            <input id="sal-obs" placeholder="Ex: Quinzena (Dia 15)">
+          </div>
+          <button class="btn btn-primary" onclick="enviarQuinzena()">✅ Registrar</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header"><span class="card-title">Histórico Mensal Consolidado</span></div>
+        <div class="chart-box"><canvas id="chartSalarios"></canvas></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Total Recebido por Mês</span>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--text-muted);font-weight:600;">
+              <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ec4899;margin-right:4px;"></i>1ª Quinz.</span>
+              <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#38bdf8;margin-right:4px;"></i>2ª Quinz.</span>
+              <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#a855f7;margin-right:4px;"></i>13º</span>
+              <span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;margin-right:4px;"></i>FGTS</span>
+            </div>
+          </div>
+          <div class="table-wrap" style="max-height:360px;overflow-y:auto;">
+            <table id="tbl-resumo-salarios">
+              <thead><tr><th>Mês</th><th>Parcelas &amp; Extras</th><th>Total Mês</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Últimas Quinzenas Lançadas</span></div>
+          <div class="table-wrap" style="max-height:360px;overflow-y:auto;">
+            <table id="tbl-quinzenas">
+              <thead><tr><th>Data / Obs.</th><th>Tipo</th><th>Valor</th><th style="width:40px;"></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="sec-lucros" class="section">
+      <div class="card card-hero" style="margin-bottom:20px;">
+        <div class="card-header">
+          <span class="card-title">✨ Resumo do Mês: Salário vs. Lucro das Contas</span>
+          <select id="lucro-mes-filtro" onchange="renderLucrosView()" style="padding:6px 12px;font-size:13px;"></select>
+        </div>
+        <div class="grid-4" style="margin-bottom:14px;">
+          <div>
+            <div class="kpi-label" style="color:#ec4899;">💼 Salário (Pague Menos)</div>
+            <div class="kpi-value val-sensitive" id="lucro-kpi-sal" style="font-size:21px;color:#ec4899;">R$ 0,00</div>
+          </div>
+          <div>
+            <div class="kpi-label" style="color:#10b981;">📈 Rendimento Puro (Contas)</div>
+            <div class="kpi-value val-sensitive" id="lucro-kpi-rend" style="font-size:21px;color:#10b981;">R$ 0,00</div>
+          </div>
+          <div>
+            <div class="kpi-label" style="color:#a855f7;">🏆 Total Gerado no Mês</div>
+            <div class="kpi-value val-sensitive" id="lucro-kpi-total" style="font-size:21px;color:#a855f7;">R$ 0,00</div>
+          </div>
+          <div>
+            <div class="kpi-label">⚡ Poder do Rendimento</div>
+            <div class="kpi-value" id="lucro-kpi-pct" style="font-size:21px;">0%</div>
+            <div class="kpi-sub">do salário veio só de juros</div>
+          </div>
+        </div>
+        <div style="background:var(--bg);border-radius:12px;padding:12px;border:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:6px;">
+            <span style="color:#ec4899;">💼 Salário</span>
+            <span style="color:#10b981;">📈 Lucro das Contas</span>
+          </div>
+          <div style="display:flex;height:14px;border-radius:999px;overflow:hidden;background:#1e293b;">
+            <div id="bar-sal" style="background:#ec4899;width:70%;transition:width 0.4s;"></div>
+            <div id="bar-rend" style="background:#10b981;width:30%;transition:width 0.4s;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <span class="card-title">🗽 Termômetro de Liberdade Financeira (Cobertura do Custo de Vida)</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:12px;color:var(--text-muted);">Custo Mensal (R$):</span>
+            <input id="custo-vida-input" type="number" step="100" value="2500" onchange="salvarCustoVida()" style="width:110px;padding:6px 10px;font-size:13px;font-weight:700;">
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+          <span style="font-size:13px;color:var(--text-muted);" id="liberdade-texto">Os juros deste mês cobrem <b>0%</b> do custo de vida mensal.</span>
+          <span style="font-size:16px;font-weight:800;color:var(--green);" id="liberdade-pct">0%</span>
+        </div>
+        <div style="height:12px;background:var(--bg);border-radius:999px;overflow:hidden;">
+          <div id="liberdade-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#10b981,#38bdf8);transition:width 0.4s;"></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-header"><span class="card-title">❄️ Bola de Neve dos Juros (Mês a Mês)</span></div>
+          <div class="chart-box" style="height:230px;"><canvas id="chartJurosMensal"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">🏆 Ranking de Eficiência por Banco (Mês Selecionado)</span></div>
+          <div class="table-wrap" style="max-height:230px;overflow-y:auto;">
+            <table id="tbl-ranking-bancos">
+              <thead><tr><th>Instituição</th><th>Saldo Base</th><th>Lucro no Mês</th><th>Taxa Real (% a.m.)</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Detalhamento dos Rendimentos Lançados</span></div>
+        <div class="table-wrap">
+          <table id="tbl-lucros">
+            <thead><tr><th>Mês Ref.</th><th>Conta</th><th>Saldo Atual</th><th>Lucro Colhido</th><th>Data</th><th>Obs.</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-metas" class="section">
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header"><span class="card-title">🎯 Criar Nova Meta ou Sonho</span></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nome do Objetivo</label>
+            <input id="meta-nome" placeholder="Ex: Troca de Carro, Viagem, Reserva 300k">
+          </div>
+          <div class="form-group" style="max-width:220px;">
+            <label>Valor Alvo (R$)</label>
+            <input id="meta-alvo" type="number" step="100" placeholder="Ex: 200000">
+          </div>
+          <div class="form-group" style="max-width:200px;">
+            <label>Categoria</label>
+            <select id="meta-cat">
+              <option value="Patrimônio">Patrimônio</option>
+              <option value="Reserva">Reserva</option>
+              <option value="Sonho / Consumo">Sonho / Consumo</option>
+              <option value="Longo Prazo">Longo Prazo</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="criarMeta()">➕ Adicionar Meta</button>
+        </div>
+      </div>
+      <div class="grid-2" id="grid-metas-cards"></div>
+    </section>
+
+    <section id="sec-simulador" class="section">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Simulador de Independência Financeira</span></div>
+        <div class="form-row" style="margin-bottom:20px;">
+          <div class="form-group"><label>Aporte Mensal (R$)</label><input id="sim-aporte" type="number" value="2500"></div>
+          <div class="form-group"><label>Taxa Anual (%)</label><input id="sim-taxa" type="number" value="11" step="0.5"></div>
+          <div class="form-group"><label>Prazo (Anos)</label><input id="sim-anos" type="number" value="5"></div>
+          <button class="btn btn-primary" onclick="simularFuturo()">🚀 Calcular</button>
+        </div>
+        <div id="sim-resultado" class="sim-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal-retro" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;align-items:center;justify-content:center;padding:16px;">
+    <div class="card" style="width:100%;max-width:760px;max-height:90vh;overflow-y:auto;border:1px solid var(--primary);position:relative;">
+      <div class="card-header">
+        <div>
+          <span class="card-title" style="font-size:18px;">📅 Retrospectiva Anual — Willyane</span>
+          <div style="font-size:12px;color:var(--text-muted);">Consolidado de patrimônio, salários e rendimentos</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <div class="chip-group">
+            <button type="button" class="chip active" id="btn-retro-total" onclick="setModoRetro('total', this)">Total</button>
+            <button type="button" class="chip" id="btn-retro-ganho" onclick="setModoRetro('ganho', this)">Ganho do Mês</button>
+          </div>
+          <select id="retro-ano-sel" onchange="renderRetrospectiva()" style="padding:6px 12px;font-size:13px;font-weight:700;"></select>
+          <button class="btn btn-sm" onclick="fecharRetrospectiva()">✖ Fechar</button>
+        </div>
+      </div>
+      <div class="grid-4" style="margin-bottom:16px;">
+        <div><div class="kpi-label">Início do Ano</div><div class="kpi-value val-sensitive" id="retro-ini" style="font-size:18px;">—</div></div>
+        <div><div class="kpi-label">Final / Atual</div><div class="kpi-value val-sensitive" id="retro-fim" style="font-size:18px;">—</div></div>
+        <div><div class="kpi-label">Crescimento no Ano</div><div class="kpi-value val-sensitive" id="retro-cresc" style="font-size:18px;color:var(--green);">—</div><div class="kpi-sub" id="retro-pct">—</div></div>
+        <div><div class="kpi-label">💼 Salários no Ano</div><div class="kpi-value val-sensitive" id="retro-sal" style="font-size:18px;color:#ec4899;">—</div><div class="kpi-sub val-sensitive" id="retro-juros" style="color:#10b981;font-weight:600;">Juros: R$ 0,00</div></div>
+      </div>
+      <div class="card" style="background:var(--bg);padding:14px;">
+        <div class="card-header" style="margin-bottom:8px;"><span class="card-title" style="font-size:13px;">Evolução Mês a Mês no Ano</span></div>
+        <div class="chart-box" style="height:220px;"><canvas id="chartRetro"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-ir" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;align-items:center;justify-content:center;padding:16px;">
+    <div class="card" style="width:100%;max-width:760px;max-height:90vh;overflow-y:auto;border:1px solid var(--accent);position:relative;">
+      <div class="card-header">
+        <div>
+          <span class="card-title" style="font-size:18px;">🧾 Resumo para Imposto de Renda</span>
+          <div style="font-size:12px;color:var(--text-muted);">Posição patrimonial e rendimentos consolidados para declaração</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select id="ir-ano-sel" onchange="renderInformeIR()" style="padding:6px 12px;font-size:13px;font-weight:700;"></select>
+          <button class="btn btn-sm" onclick="fecharInformeIR()">✖ Fechar</button>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card" style="background:var(--bg);padding:14px;">
+          <div class="kpi-label">💼 Rendimentos Recebidos (Pague Menos)</div>
+          <div class="kpi-value val-sensitive" id="ir-sal-total" style="font-size:20px;color:#ec4899;">—</div>
+          <div class="kpi-sub">Salários + 13º + FGTS lançados no ano</div>
+        </div>
+        <div class="card" style="background:var(--bg);padding:14px;">
+          <div class="kpi-label">📈 Rendimentos de Aplicações (Lucro Colhido)</div>
+          <div class="kpi-value val-sensitive" id="ir-rend-total" style="font-size:20px;color:#10b981;">—</div>
+          <div class="kpi-sub">Total de juros colhidos registrados</div>
+        </div>
+      </div>
+      <div class="card" style="background:var(--bg);padding:14px;">
+        <div class="card-header">
+          <span class="card-title" style="font-size:14px;">🏦 Bens e Direitos — Saldo em 31/12</span>
+          <button class="btn btn-sm btn-primary" onclick="copiarTextoIR()">📋 Copiar Resumo</button>
+        </div>
+        <div class="table-wrap">
+          <table id="tbl-ir-bens">
+            <thead><tr><th>Instituição / Conta</th><th>Modalidade</th><th>Situação em 31/12</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxvMyffyD33Jrr6fwo61KgDNjimv_VZXoZsgtPcInUkmqCzMAaGe4kVOk4M6FN8vlAfIg/exec";
+    let DATA = null;
+    let charts = {};
+    let chartRetroInstance = null;
+    let chartJurosInstance = null;
+    let isSubmitting = false;
+    let periodoMeses = 24;
+    let modoRetro = "total";
+    let deferredPrompt = null;
+
+    const fmtBRL = (v) => "R\$ " + Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtPct = (v) => (Number(v || 0) * 100).toFixed(1).replace(".", ",") + "%";
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 3200);
+    }
+
+    async function apiGet() {
+      const r = await fetch(API_URL + "?action=api", { redirect: "follow" });
+      if (!r.ok) throw new Error("Falha ao sincronizar (" + r.status + ")");
+      return await r.json();
+    }
+
+    async function apiPost(payload) {
+      const r = await fetch(API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const res = await r.json();
+      if (!res.ok) throw new Error(res.error || "Erro ao salvar na planilha.");
+      return res.data;
+    }
+
+    function nav(id, btn) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+      document.getElementById("sec-" + id).classList.add("active");
+      btn.classList.add("active");
+      document.getElementById("header-title").textContent = btn.textContent.replace(/^[^\s]+\s/, "");
+    }
+
+    function toggleTheme() {
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      const next = isLight ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("theme_willyane", next);
+      if (DATA) { renderCharts(); renderLucrosView(); }
+    }
+
+    function isPrivado() { return document.body.classList.contains("privacy-mode"); }
+
+    function togglePrivacy() {
+      const isPriv = document.body.classList.toggle("privacy-mode");
+      document.getElementById("btn-privacy").textContent = isPriv ? "🙈 Mostrar" : "👁️ Ocultar";
+      localStorage.setItem("privacy_willyane", isPriv ? "1" : "0");
+      if (DATA) { renderCharts(); renderLucrosView(); }
+    }
+
+    function toggleBoxNovaConta() {
+      const box = document.getElementById("box-nova-conta");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+      if (box.style.display === "block") document.getElementById("nova-conta-nome").focus();
+    }
+
+    function setPeriodoChart(meses, btn) {
+      periodoMeses = meses;
+      document.querySelectorAll("#sec-visao .chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderCharts();
+    }
+
+    function atalhoSalario(tipo, obs) {
+      document.getElementById("sal-tipo").value = tipo;
+      document.getElementById("sal-obs").value = obs;
+      document.getElementById("sal-val").focus();
+    }
+
+    function popularSelectContas() {
+      if (!DATA) return;
+      const sel = document.getElementById("conta-nome");
+      const atual = sel.value;
+      sel.innerHTML = DATA.contas.map(c => '<option value="' + c.nome + '">' + c.nome + (c.taxa ? ' (' + c.taxa + ')' : '') + '</option>').join("");
+      if (atual && DATA.contas.some(c => c.nome === atual)) sel.value = atual;
+    }
+
+    function verificarAvisoZero() {
+      const valStr = document.getElementById("conta-val").value;
+      const aviso = document.getElementById("aviso-conta-zerada");
+      if (!aviso) return;
+      aviso.style.display = (valStr !== "" && Number(valStr) === 0) ? "block" : "none";
+    }
+
+    function preencherSaldoAtual() {
+      if (!DATA) return;
+      const nome = document.getElementById("conta-nome").value;
+      const conta = DATA.contas.find(c => c.nome.toUpperCase() === nome.toUpperCase());
+      const hint = document.getElementById("saldo-anterior-hint");
+      const chkDiff = document.getElementById("chk-diff-lucro");
+      if (conta) {
+        hint.textContent = "(Atual: " + fmtBRL(conta.saldo) + ")";
+        document.getElementById("conta-val").value = conta.saldo;
+        document.getElementById("conta-taxa").value = conta.taxa || "";
+        document.getElementById("conta-lucro").value = "";
+        chkDiff.checked = nome.toUpperCase().includes("BV");
+      } else { hint.textContent = ""; }
+      verificarAvisoZero();
+    }
+
+    function editarContaRapido(nome) {
+      document.getElementById("conta-nome").value = nome;
+      preencherSaldoAtual();
+      document.getElementById("conta-lucro").focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function carregarDados() {
+      showToast("Sincronizando planilha...");
+      try {
+        DATA = await apiGet();
+        popularSelectContas();
+        renderAll();
+        preencherSaldoAtual();
+        popularFiltroMesLucro();
+        renderLucrosView();
+        renderMetasView();
+        simularFuturo();
+        showToast("Painel atualizado!");
+      } catch (err) {
+        showToast("Erro: " + err.message);
+      }
+    }
+
+    function popularFiltroMesLucro() {
+      const sel = document.getElementById("lucro-mes-filtro");
+      if (!sel || !DATA) return;
+      const mesesSet = new Set();
+      if (DATA.kpis && DATA.kpis.mesVigente) mesesSet.add(DATA.kpis.mesVigente);
+      (DATA.rendimentos || []).forEach(r => mesesSet.add(r.mesRef));
+      (DATA.quinzenas || []).forEach(q => { if (q.mesRef) mesesSet.add(q.mesRef); });
+      const atual = sel.value;
+      sel.innerHTML = Array.from(mesesSet).map(m => '<option value="' + m + '">' + m + '</option>').join("");
+      if (atual && mesesSet.has(atual)) sel.value = atual;
+    }
+
+    function salvarCustoVida() {
+      const val = Number(document.getElementById("custo-vida-input").value || 2500);
+      localStorage.setItem("custo_vida_willyane", String(val));
+      if (DATA) renderLucrosView();
+    }
+
+    function atualizarTermometroLiberdade(totalRendMes) {
+      const inp = document.getElementById("custo-vida-input");
+      if (!inp) return;
+      const salvo = localStorage.getItem("custo_vida_willyane");
+      if (salvo && !inp._loaded) { inp.value = salvo; inp._loaded = true; }
+      const custo = Number(inp.value || 2500);
+      const pct = custo > 0 ? Math.min(100, (totalRendMes / custo) * 100) : 0;
+      const pctReal = custo > 0 ? (totalRendMes / custo) * 100 : 0;
+      document.getElementById("liberdade-pct").textContent = pctReal.toFixed(1).replace(".", ",") + "%";
+      document.getElementById("liberdade-bar").style.width = pct + "%";
+      document.getElementById("liberdade-texto").innerHTML = "Os juros deste mês (<b class='val-sensitive'>" + fmtBRL(totalRendMes) + "</b>) já pagam <b>" + pctReal.toFixed(1).replace(".", ",") + "%</b> do seu custo de vida mensal.";
+    }
+
+    function renderLucrosView() {
+      if (!DATA) return;
+      const sel = document.getElementById("lucro-mes-filtro");
+      const mes = sel ? sel.value : DATA.kpis.mesVigente;
+      const listaRend = DATA.rendimentos || [];
+      const rendDoMes = listaRend.filter(r => r.mesRef === mes);
+      const totalRend = rendDoMes.reduce((acc, r) => acc + r.valor, 0);
+      const totalSal = (DATA.quinzenas || []).filter(q => q.mesRef === mes).reduce((acc, q) => acc + q.valor, 0);
+
+      const totalGeral = totalSal + totalRend;
+      const pctSal = totalSal > 0 ? (totalRend / totalSal) * 100 : 0;
+      document.getElementById("lucro-kpi-sal").textContent = fmtBRL(totalSal);
+      document.getElementById("lucro-kpi-rend").textContent = fmtBRL(totalRend);
+      document.getElementById("lucro-kpi-total").textContent = fmtBRL(totalGeral);
+      document.getElementById("lucro-kpi-pct").textContent = pctSal.toFixed(0) + "%";
+      document.getElementById("bar-sal").style.width = (totalGeral > 0 ? (totalSal / totalGeral) * 100 : 50) + "%";
+      document.getElementById("bar-rend").style.width = (totalGeral > 0 ? (totalRend / totalGeral) * 100 : 50) + "%";
+      atualizarTermometroLiberdade(totalRend);
+
+      const porBanco = {};
+      rendDoMes.forEach(r => {
+        const k = r.conta.toUpperCase();
+        if (!porBanco[k]) porBanco[k] = { nome: r.conta, lucro: 0 };
+        porBanco[k].lucro += r.valor;
+      });
+      const rankingArr = Object.values(porBanco).map(b => {
+        const cInfo = (DATA.contas || []).find(c => c.nome.toUpperCase() === b.nome.toUpperCase());
+        const baseSaldo = cInfo ? (cInfo.saldoAnt > 0 ? cInfo.saldoAnt : cInfo.saldo) : 0;
+        const taxaReal = baseSaldo > 0 ? (b.lucro / baseSaldo) * 100 : 0;
+        return { nome: b.nome, baseSaldo, lucro: b.lucro, taxaReal };
+      }).sort((a, b) => b.taxaReal - a.taxaReal || b.lucro - a.lucro);
+
+      const tblRank = document.querySelector("#tbl-ranking-bancos tbody");
+      if (tblRank) {
+        tblRank.innerHTML = rankingArr.length > 0
+          ? rankingArr.map(r => '<tr><td><b>' + r.nome + '</b></td><td class="val-sensitive">' + fmtBRL(r.baseSaldo) + '</td><td class="val-sensitive"><span class="badge badge-green">+' + fmtBRL(r.lucro) + '</span></td><td><b>' + (r.taxaReal > 0 ? r.taxaReal.toFixed(2).replace(".", ",") + '% a.m.' : '—') + '</b></td></tr>').join("")
+          : '<tr><td colspan="4" style="color:var(--text-muted);text-align:center;">Nenhum rendimento lançado neste mês.</td></tr>';
+      }
+
+      const mesesIdx = { "jan.": 1, "fev.": 2, "mar.": 3, "abr.": 4, "mai.": 5, "jun.": 6, "jul.": 7, "ago.": 8, "set.": 9, "out.": 10, "nov.": 11, "dez.": 12 };
+      const mapaJuros = {};
+      listaRend.forEach(r => {
+        const p = String(r.mesRef || "").split("/");
+        const ord = (p[1] ? Number("20" + p[1]) : 0) * 100 + (mesesIdx[p[0]] || 0);
+        if (!mapaJuros[r.mesRef]) mapaJuros[r.mesRef] = { mes: r.mesRef, total: 0, ordem: ord };
+        mapaJuros[r.mesRef].total += r.valor;
+      });
+      const serieJuros = Object.values(mapaJuros).sort((a, b) => a.ordem - b.ordem).slice(-12);
+
+      if (typeof Chart !== "undefined" && document.getElementById("chartJurosMensal")) {
+        if (chartJurosInstance) chartJurosInstance.destroy();
+        const isLight = document.documentElement.getAttribute("data-theme") === "light";
+        const textColor = isLight ? "#64748b" : "#94a3b8";
+        const gridColor = isLight ? "rgba(15,23,42,0.06)" : "rgba(255,255,255,0.06)";
+        chartJurosInstance = new Chart(document.getElementById("chartJurosMensal"), {
+          type: "bar",
+          data: { labels: serieJuros.map(s => s.mes), datasets: [{ label: "Juros Colhidos", data: serieJuros.map(s => s.total), backgroundColor: "#10b981", borderRadius: 6 }] },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => isPrivado() ? "R\$ •••••" : fmtBRL(ctx.parsed.y) } } },
+            scales: { x: { grid: { display: false }, ticks: { color: textColor } }, y: { grid: { color: gridColor }, ticks: { color: textColor, callback: v => isPrivado() ? "••••" : "R\$ " + Number(v).toLocaleString("pt-BR") } } }
+          }
+        });
+      }
+
+      document.querySelector("#tbl-lucros tbody").innerHTML = listaRend.map(r => {
+        const cInfo = (DATA.contas || []).find(c => c.nome.toUpperCase() === r.conta.toUpperCase());
+        const saldoAt = cInfo ? fmtBRL(cInfo.saldo) : "—";
+        return '<tr><td><b>' + r.mesRef + '</b></td><td>' + r.conta + '</td><td class="val-sensitive">' + saldoAt + '</td><td class="val-sensitive"><span class="badge badge-green">+' + fmtBRL(r.valor) + '</span></td><td>' + r.data + '</td><td style="color:var(--text-muted)">' + r.obs + '</td><td><button class="btn btn-sm" onclick="excluirRegistro(\'RENDIMENTOS_CONTAS\', ' + r.rowNum + ')">🗑️</button></td></tr>';
+      }).join("");
+    }
+
+        function renderMetasView() {
+      const grid = document.getElementById("grid-metas-cards");
+      if (!grid || !DATA) return;
+      const pat = DATA.kpis.patrimonioAtual || 0;
+      const ult6 = (DATA.evolucaoPatrimonio || []).slice(-6);
+      const ritmo6m = ult6.length > 0 ? ult6.reduce((acc, h) => acc + (h.evolucao || 0), 0) / ult6.length : (DATA.kpis.mediaMensal || 0);
+      const metas = DATA.metas || [];
+      if (metas.length === 0) {
+        grid.innerHTML = '<div class="card" style="color:var(--text-muted);">Nenhuma meta cadastrada ainda.</div>';
+        return;
+      }
+
+      grid.innerHTML = metas.map(m => {
+        const pct = m.alvo > 0 ? Math.min(100, (pat / m.alvo) * 100) : 0;
+        const falta = Math.max(0, m.alvo - pat);
+        const meses = (falta > 0 && ritmo6m > 0) ? Math.ceil(falta / ritmo6m) : 0;
+        const concluida = pat >= m.alvo;
+        return '<div class="card ' + (concluida ? 'card-hero' : '') + '">' +
+          '<div class="card-header"><div><span class="badge badge-blue" style="margin-bottom:6px;">' + m.categoria + '</span><div class="card-title" style="font-size:16px;">' + m.nome + '</div></div><button class="btn btn-sm" onclick="excluirRegistro(\'METAS_OBJETIVOS\', ' + m.rowNum + ')" title="Excluir meta">🗑️</button></div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;"><span class="kpi-value" style="font-size:22px;color:' + (concluida ? 'var(--green)' : 'var(--text)') + ';">' + pct.toFixed(1).replace(".", ",") + '%</span><span class="val-sensitive" style="font-size:13px;color:var(--text-muted);">Alvo: <b>' + fmtBRL(m.alvo) + '</b></span></div>' +
+          '<div style="height:10px;background:var(--bg);border-radius:999px;overflow:hidden;margin-bottom:10px;"><div style="height:100%;width:' + pct + '%;background:' + (concluida ? 'var(--green)' : 'linear-gradient(90deg,#ec4899,#8b5cf6)') + ';transition:width 0.4s;"></div></div>' +
+          '<div class="kpi-sub val-sensitive">' + (concluida ? '🎉 <b>Meta atingida!</b> Parabéns pela conquista!' : 'Faltam <b>' + fmtBRL(falta) + '</b>' + (meses > 0 ? ' • Previsão: ~' + meses + ' meses' : '')) + '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    function renderContasTable() {
+      if (!DATA) return;
+      const mostrarZeradas = document.getElementById("chk-zeradas").checked;
+      const lista = mostrarZeradas ? DATA.contas : DATA.contas.filter(c => c.saldo > 0);
+      document.querySelector("#tbl-contas tbody").innerHTML = lista.map(c => {
+        let diffBadge = '<span style="color:var(--text-muted)">—</span>';
+        if (c.diffMes > 0) diffBadge = '<span class="badge badge-green val-sensitive">+' + fmtBRL(c.diffMes) + '</span>';
+        else if (c.diffMes < 0) diffBadge = '<span class="badge badge-red val-sensitive">' + fmtBRL(c.diffMes) + '</span>';
+        const taxaTag = c.taxa ? ' <span class="badge badge-blue" style="margin-left:6px;">' + c.taxa + '</span>' : '';
+        return '<tr><td><b>' + c.nome + '</b>' + taxaTag + '</td><td class="val-sensitive"><b>' + fmtBRL(c.saldo) + '</b></td><td>' + diffBadge + '</td><td><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:' + Math.min(100, c.pct * 100) + '%"></div></div><span style="font-size:12px;font-weight:600;">' + fmtPct(c.pct) + '</span></div></td><td><button class="btn btn-sm" onclick="editarContaRapido(\'' + c.nome + '\')">✏️ Lançar Mês</button></td></tr>';
+      }).join("");
+    }
+
+    function renderCharts() {
+      if (!DATA || typeof Chart === "undefined") return;
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      const gridColor = isLight ? "rgba(15,23,42,0.06)" : "rgba(255,255,255,0.06)";
+      const textColor = isLight ? "#64748b" : "#94a3b8";
+      const evolFiltrada = periodoMeses > 0 ? DATA.evolucaoPatrimonio.slice(-periodoMeses) : DATA.evolucaoPatrimonio;
+      const contasAtivas = DATA.contas.filter(c => c.saldo > 0);
+      Object.values(charts).forEach(c => c.destroy());
+
+      const maskTooltip = {
+        callbacks: {
+          label: function(ctx) {
+            const lbl = ctx.dataset.label || ctx.label || "";
+            if (isPrivado()) return (lbl ? lbl + ": " : "") + "R$ •••••";
+            const val = typeof ctx.parsed === "object" ? ctx.parsed.y : ctx.parsed;
+            return (lbl ? lbl + ": " : "") + fmtBRL(val);
+          }
+        }
+      };
+
+      const yAxisConfig = {
+        grid: { color: gridColor },
+        ticks: { color: textColor, callback: v => isPrivado() ? "••••" : "R$ " + Number(v).toLocaleString("pt-BR") }
+      };
+
+      charts.evol = new Chart(document.getElementById("chartEvolucao"), {
+        type: "line",
+        data: { labels: evolFiltrada.map(e => e.mes), datasets: [{ label: "Patrimônio", data: evolFiltrada.map(e => e.total), borderColor: "#ec4899", backgroundColor: "rgba(236,72,153,0.14)", borderWidth: 2.5, pointRadius: 3, fill: true, tension: 0.35 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: maskTooltip }, scales: { x: { grid: { display: false }, ticks: { color: textColor } }, y: yAxisConfig } }
+      });
+
+      charts.contas = new Chart(document.getElementById("chartContas"), {
+        type: "doughnut",
+        data: { labels: contasAtivas.map(c => c.nome), datasets: [{ data: contasAtivas.map(c => c.saldo), borderWidth: 0, backgroundColor: ["#ec4899", "#8b5cf6", "#3b82f6", "#10b981", "#f59e0b", "#06b6d4", "#6366f1", "#14b8a6", "#f43f5e"] }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: "66%", plugins: { legend: { position: "right", labels: { color: textColor, boxWidth: 12, font: { size: 11 } } }, tooltip: maskTooltip } }
+      });
+
+      charts.sal = new Chart(document.getElementById("chartSalarios"), {
+        type: "bar",
+        data: {
+          labels: DATA.resumoSalarios.map(s => s.mes),
+          datasets: [
+            { label: "Salário Regular", data: DATA.resumoSalarios.map(s => s.regular), backgroundColor: "#ec4899", borderRadius: 4 },
+            { label: "13º Salário", data: DATA.resumoSalarios.map(s => s.decimo), backgroundColor: "#8b5cf6", borderRadius: 4 },
+            { label: "FGTS / Extras", data: DATA.resumoSalarios.map(s => s.fgts), backgroundColor: "#10b981", borderRadius: 4 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } }, tooltip: maskTooltip }, scales: { x: { stacked: true, grid: { display: false }, ticks: { color: textColor } }, y: { stacked: true, grid: { color: gridColor }, ticks: yAxisConfig.ticks } } }
+      });
+
+      if (document.getElementById("chartJornada")) {
+        const salPorMes = {};
+        (DATA.resumoSalarios || []).forEach(s => { salPorMes[s.mes] = s.total || 0; });
+        let acumSal = 0;
+        const serieSalAcum = evolFiltrada.map(e => { acumSal += (salPorMes[e.mesRef] || 0); return acumSal; });
+        charts.jornada = new Chart(document.getElementById("chartJornada"), {
+          type: "line",
+          data: {
+            labels: evolFiltrada.map(e => e.mes),
+            datasets: [
+              { label: "Patrimônio Total", data: evolFiltrada.map(e => e.total), borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.12)", borderWidth: 2.5, fill: true, tension: 0.35 },
+              { label: "Salários Acumulados (No Período)", data: serieSalAcum, borderColor: "#ec4899", borderDash: [5, 5], borderWidth: 2, fill: false, tension: 0.35 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } }, tooltip: maskTooltip }, scales: { x: { grid: { display: false }, ticks: { color: textColor } }, y: yAxisConfig } }
+        });
+      }
+    }
+
+    function renderAll() {
+      if (!DATA) return;
+      const { kpis, quinzenas, evolucaoPatrimonio } = DATA;
+      document.getElementById("sub-mes").textContent = "Mês vigente: " + kpis.mesVigente;
+
+      document.getElementById("kpi-patrimonio").textContent = fmtBRL(kpis.patrimonioAtual);
+      const sinalMes = kpis.evolucaoMesAtual >= 0 ? "+" : "";
+      const pctTotalTxt = ((kpis.pctCrescimentoMes || 0) * 100).toFixed(2).replace(".", ",") + "%";
+      const pctJurosTxt = ((kpis.pctRendimentoPuro || 0) * 100).toFixed(2).replace(".", ",") + "%";
+      document.getElementById("kpi-evol-mes").innerHTML =
+        "Mês: " + sinalMes + fmtBRL(kpis.evolucaoMesAtual) +
+        ' <span style="opacity:0.85;">(' + pctTotalTxt + ')</span>' +
+        '<div style="margin-top:4px;font-size:11px;color:var(--blue);">📈 Só juros: <b>' + pctJurosTxt + ' a.m.</b></div>';
+
+      const pat = kpis.patrimonioAtual || 0;
+      const metaAlvo = (Math.floor(pat / 50000) + 1) * 50000;
+      const pctMeta = metaAlvo > 0 ? Math.min(100, (pat / metaAlvo) * 100) : 0;
+      const faltaMeta = Math.max(0, metaAlvo - pat);
+
+      const listaEvol = Array.isArray(evolucaoPatrimonio) ? evolucaoPatrimonio : [];
+      const ult6 = listaEvol.slice(-6);
+      const ritmo6m = ult6.length > 0 ? ult6.reduce((acc, item) => acc + (item.evolucao || 0), 0) / ult6.length : kpis.mediaMensal;
+      const mesesEst = ritmo6m > 0 ? Math.ceil(faltaMeta / ritmo6m) : 0;
+
+      document.getElementById("kpi-meta-titulo").textContent = "Meta " + (metaAlvo / 1000) + "k";
+      document.getElementById("kpi-meta-pct").textContent = pctMeta.toFixed(1).replace(".", ",") + "%";
+      document.getElementById("kpi-meta-bar").style.width = pctMeta + "%";
+      document.getElementById("kpi-meta-sub").textContent = "Faltam " + fmtBRL(faltaMeta) + (mesesEst > 0 ? " (~" + mesesEst + " meses)" : "");
+
+      document.getElementById("kpi-ritmo").textContent = "+" + fmtBRL(ritmo6m) + "/mês";
+      const evolAnterior = ult6.length >= 2 ? ult6[ult6.length - 2].evolucao : 0;
+      const diffRitmo = kpis.evolucaoMesAtual - evolAnterior;
+      document.getElementById("kpi-ritmo-seta").innerHTML = diffRitmo >= 0
+        ? '<span style="color:var(--green);font-weight:700;">▲ +' + fmtBRL(diffRitmo) + '</span> vs. mês anterior'
+        : '<span style="color:var(--red);font-weight:700;">▼ ' + fmtBRL(diffRitmo) + '</span> vs. mês anterior';
+
+      document.getElementById("kpi-salario").textContent = fmtBRL(kpis.totalPagueMenos);
+      const elMes = document.getElementById("kpi-salario-mes");
+      const elAno = document.getElementById("kpi-salario-ano");
+      if (elMes) elMes.textContent = "↑ + " + fmtBRL(kpis.salarioMesAtual || 0) + " neste mês";
+      if (elAno) elAno.textContent = (kpis.anoRefSalario && kpis.anoRefSalario !== "—")
+        ? "↑ " + fmtBRL(kpis.salarioAnoAtual || 0) + " em " + kpis.anoRefSalario
+        : "↑ " + fmtBRL(kpis.salarioAnoAtual || 0) + " no ano";
+
+      renderContasTable();
+      renderAlertasInteligentes();
+
+      const listaQuinz = Array.isArray(quinzenas) ? quinzenas : [];
+      document.querySelector("#tbl-quinzenas tbody").innerHTML = listaQuinz.map(q =>
+        '<tr><td style="white-space:normal;"><b>' + q.data + '</b><div style="font-size:11px;color:var(--text-muted);">' + q.obs + '</div></td><td><span class="badge badge-green">' + q.tipo + '</span></td><td class="val-sensitive"><b>' + fmtBRL(q.valor) + '</b></td><td><button class="btn btn-sm" onclick="excluirRegistro(\'SALARIO_QUINZENAS\', ' + q.rowNum + ')" title="Excluir">🗑️</button></td></tr>'
+      ).join("");
+
+      renderCharts();
+
+      const mesesMap = {};
+      const mesesOrdem = { "jan.": 1, "fev.": 2, "mar.": 3, "abr.": 4, "mai.": 5, "jun.": 6, "jul.": 7, "ago.": 8, "set.": 9, "out.": 10, "nov.": 11, "dez.": 12 };
+      (DATA.resumoSalarios || []).forEach(s => {
+        const p = s.mes.split("/");
+        const ord = (p[1] ? Number("20" + p[1]) : 0) * 100 + (mesesOrdem[p[0]] || 0);
+        mesesMap[s.mes] = { mes: s.mes, total: s.total, ordem: ord, itens: [], countSal: 0 };
+      });
+      [...listaQuinz].reverse().forEach(q => {
+        if (mesesMap[q.mesRef]) {
+          const valFmt = Number(q.valor || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          const t = String(q.tipo || "").toLowerCase();
+          if (t.includes("13")) mesesMap[q.mesRef].itens.push('<span style="color:#a855f7;font-weight:700;">' + valFmt + '</span>');
+          else if (t.includes("fgts")) mesesMap[q.mesRef].itens.push('<span style="color:#10b981;font-weight:700;">' + valFmt + '</span>');
+          else {
+            mesesMap[q.mesRef].countSal++;
+            const corSal = mesesMap[q.mesRef].countSal === 1 ? "#ec4899" : "#38bdf8";
+            mesesMap[q.mesRef].itens.push('<span style="color:' + corSal + ';font-weight:700;">' + valFmt + '</span>');
+          }
+        }
+      });
+      const resumoDesc = Object.values(mesesMap).sort((a, b) => b.ordem - a.ordem);
+      const tblResumo = document.querySelector("#tbl-resumo-salarios tbody");
+      if (tblResumo) {
+        tblResumo.innerHTML = resumoDesc.map(m => {
+          const detalhes = m.itens.length > 0 ? m.itens.join(' <span style="color:var(--text-muted)">+</span> ') : '—';
+          return '<tr><td><b>' + m.mes + '</b></td><td class="val-sensitive" style="white-space:normal;font-size:13px;">' + detalhes + '</td><td class="val-sensitive"><span class="badge badge-green"><b>' + fmtBRL(m.total) + '</b></span></td></tr>';
+        }).join("");
+      }
+    }
+    function renderAlertasInteligentes() {
+      const box = document.getElementById("box-alertas-visao");
+      if (!box || !DATA) return;
+      const alertas = [];
+      (DATA.contas || []).forEach(c => {
+        if (c.saldo > 0 && c.pct >= 0.35) alertas.push({ cor: "var(--red)", bg: "var(--red-bg)", texto: "⚠️ Concentração alta: <b>" + c.nome + "</b> representa <b>" + fmtPct(c.pct) + "</b> do patrimônio (" + fmtBRL(c.saldo) + ")." });
+      });
+      const tetos = { "99 WILL": 10000, "99 VERA": 10000, "COFRINHO (MP)": 10000, "PICPAY": 10000, "COFRINHO VIRADA (MP)": 5000, "NUBANK": 5000 };
+      const atingidas = [];
+      (DATA.contas || []).forEach(c => {
+        const t = tetos[c.nome.toUpperCase()];
+        if (t && c.saldo >= t) atingidas.push(c.nome + " (" + fmtBRL(t) + ")");
+      });
+      if (atingidas.length > 0) alertas.push({ cor: "var(--blue)", bg: "var(--blue-bg)", texto: "🎯 Teto promocional atingido em <b>" + atingidas.length + " conta(s)</b>: " + atingidas.join(", ") + "." });
+      if (alertas.length === 0) { box.style.display = "none"; return; }
+      box.style.display = "flex";
+      box.innerHTML = alertas.map(a => '<div style="background:' + a.bg + ';color:' + a.cor + ';padding:11px 15px;border-radius:12px;font-size:12.5px;border:1px solid rgba(255,255,255,0.06);">' + a.texto + '</div>').join("");
+    }
+
+    async function salvarFechamentoUnificado() {
+      if (isSubmitting) return;
+      const nomeConta = document.getElementById("conta-nome").value;
+      const novoSaldo = Number(document.getElementById("conta-val").value);
+      const lucroColhido = Number(document.getElementById("conta-lucro").value || 0);
+      const novaTaxa = document.getElementById("conta-taxa").value;
+      const diffComoLucro = document.getElementById("chk-diff-lucro").checked;
+      if (!Number.isFinite(novoSaldo) || novoSaldo < 0) return showToast("Informe um saldo final válido.");
+      if (!Number.isFinite(lucroColhido) || lucroColhido < 0) return showToast("Informe um lucro válido.");
+      isSubmitting = true; showToast("Salvando fechamento...");
+      try {
+        DATA = await apiPost({ cmd: "fecharConta", nomeConta, novoSaldo, lucroColhido, diffComoLucro, novaTaxa });
+        popularSelectContas(); renderAll(); preencherSaldoAtual(); popularFiltroMesLucro(); renderLucrosView(); renderMetasView();
+        showToast("Fechamento salvo com sucesso!");
+      } catch (err) { showToast("Erro: " + err.message); }
+      finally { isSubmitting = false; }
+    }
+
+    async function criarNovaConta() {
+      if (isSubmitting) return;
+      const nomeNovaConta = document.getElementById("nova-conta-nome").value.trim();
+      const tipo = document.getElementById("nova-conta-tipo").value;
+      const cdiVal = document.getElementById("nova-conta-cdi").value.trim().replace(".", ",");
+      const liq = document.getElementById("nova-conta-liq").value;
+      const saldoInicial = Number(document.getElementById("nova-conta-saldo").value || 0);
+      if (!nomeNovaConta) return showToast("Digite o nome do banco ou instituição.");
+      let partesTaxa = [];
+      if (tipo && tipo !== "Outro") partesTaxa.push(tipo);
+      if (cdiVal) partesTaxa.push(cdiVal + "% CDI");
+      if (liq) partesTaxa.push(liq);
+      isSubmitting = true; showToast("Criando investimento...");
+      try {
+        DATA = await apiPost({ cmd: "criarConta", nomeNovaConta, saldoInicial, taxaRentabilidade: partesTaxa.join(" • ") });
+        document.getElementById("nova-conta-nome").value = "";
+        document.getElementById("nova-conta-cdi").value = "";
+        document.getElementById("nova-conta-saldo").value = "";
+        toggleBoxNovaConta();
+        popularSelectContas(); renderAll(); preencherSaldoAtual(); renderLucrosView(); renderMetasView();
+        showToast("Novo investimento criado!");
+      } catch (err) { showToast("Erro: " + err.message); }
+      finally { isSubmitting = false; }
+    }
+
+    async function criarMeta() {
+      if (isSubmitting) return;
+      const nomeMeta = document.getElementById("meta-nome").value.trim();
+      const valorAlvo = Number(document.getElementById("meta-alvo").value);
+      const categoria = document.getElementById("meta-cat").value;
+      if (!nomeMeta || !Number.isFinite(valorAlvo) || valorAlvo <= 0) return showToast("Informe o nome e o valor alvo da meta.");
+      isSubmitting = true; showToast("Criando meta...");
+      try {
+        DATA = await apiPost({ cmd: "criarMeta", nomeMeta, valorAlvo, categoria });
+        document.getElementById("meta-nome").value = ""; document.getElementById("meta-alvo").value = "";
+        renderMetasView(); showToast("Meta criada!");
+      } catch (err) { showToast("Erro: " + err.message); }
+      finally { isSubmitting = false; }
+    }
+
+    async function enviarQuinzena() {
+      if (isSubmitting) return;
+      const dataStr = document.getElementById("sal-data") ? document.getElementById("sal-data").value : "";
+      const tipo = document.getElementById("sal-tipo").value;
+      const valor = Number(document.getElementById("sal-val").value);
+      const obs = document.getElementById("sal-obs").value;
+      if (!Number.isFinite(valor) || valor <= 0) return showToast("Informe um valor válido.");
+      isSubmitting = true; showToast("Registrando lançamento...");
+      try {
+        DATA = await apiPost({ cmd: "lancarQuinzena", tipo, valor, obs, dataStr });
+        renderAll(); popularFiltroMesLucro(); renderLucrosView();
+        document.getElementById("sal-val").value = ""; document.getElementById("sal-obs").value = "";
+        showToast("Lançamento registrado!");
+      } catch (err) { showToast("Erro: " + err.message); }
+      finally { isSubmitting = false; }
+    }
+
+    async function excluirRegistro(abaNome, rowNum) {
+      if (isSubmitting || !confirm("Deseja realmente apagar este registro da planilha?")) return;
+      isSubmitting = true; showToast("Apagando registro...");
+      try {
+        DATA = await apiPost({ cmd: "excluirLinha", abaNome, rowNum });
+        renderAll(); popularFiltroMesLucro(); renderLucrosView(); renderMetasView();
+        showToast("Registro apagado!");
+      } catch (err) { showToast("Erro: " + err.message); }
+      finally { isSubmitting = false; }
+    }
+
+    async function abrirNovoMes() {
+      if (isSubmitting || !confirm("Deseja abrir uma nova linha de fechamento mensal no topo da planilha?")) return;
+      isSubmitting = true; showToast("Abrindo novo mês...");
+      try {
+        DATA = await apiPost({ cmd: "novoMes" });
+        renderAll(); popularFiltroMesLucro(); showToast("Novo mês aberto!");
+      } catch (err) { showToast("Erro: " + err.message); }
+      finally { isSubmitting = false; }
+    }
+
+    function setModoRetro(modo, btn) {
+      modoRetro = modo;
+      document.getElementById("btn-retro-total").classList.toggle("active", modo === "total");
+      document.getElementById("btn-retro-ganho").classList.toggle("active", modo === "ganho");
+      renderRetrospectiva();
+    }
+
+    function abrirRetrospectiva() {
+      if (!DATA) return;
+      const modal = document.getElementById("modal-retro");
+      const sel = document.getElementById("retro-ano-sel");
+      const anosSet = new Set();
+      (DATA.evolucaoPatrimonio || []).forEach(e => {
+        const m = String(e.mes || "");
+        const ano = m.includes("/") ? m.split("/")[1] : "";
+        if (ano) anosSet.add(ano.length === 2 ? "20" + ano : ano);
+      });
+      const anos = Array.from(anosSet).sort((a, b) => Number(b) - Number(a));
+      sel.innerHTML = anos.map(a => '<option value="' + a + '">' + a + '</option>').join("");
+      modal.style.display = "flex";
+      renderRetrospectiva();
+    }
+    function fecharRetrospectiva() { document.getElementById("modal-retro").style.display = "none"; }
+
+    function renderRetrospectiva() {
+      if (!DATA) return;
+      const anoSel = document.getElementById("retro-ano-sel").value;
+      const ano2 = anoSel.slice(-2);
+      const histAno = (DATA.evolucaoPatrimonio || []).filter(e => String(e.mes || "").endsWith("/" + anoSel) || String(e.mes || "").endsWith("/" + ano2));
+      const idxPrimeiro = (DATA.evolucaoPatrimonio || []).indexOf(histAno[0]);
+      const patBase = idxPrimeiro > 0 ? DATA.evolucaoPatrimonio[idxPrimeiro - 1].total : (histAno[0] ? histAno[0].total : 0);
+      const patFinal = histAno.length > 0 ? histAno[histAno.length - 1].total : 0;
+      const crescAno = patFinal - patBase;
+      const pctAno = patBase > 0 ? (crescAno / patBase) * 100 : 0;
+      const salAno = (DATA.resumoSalarios || []).filter(s => String(s.mes || "").endsWith("/" + ano2)).reduce((acc, s) => acc + (s.total || 0), 0);
+      const jurosAno = (DATA.rendimentos || []).filter(r => String(r.mesRef || "").endsWith("/" + ano2)).reduce((acc, r) => acc + (r.valor || 0), 0);
+
+      document.getElementById("retro-ini").textContent = fmtBRL(patBase);
+      document.getElementById("retro-fim").textContent = fmtBRL(patFinal);
+      document.getElementById("retro-cresc").textContent = (crescAno >= 0 ? "+" : "") + fmtBRL(crescAno);
+      document.getElementById("retro-pct").textContent = (pctAno >= 0 ? "+" : "") + pctAno.toFixed(1).replace(".", ",") + "% no ano";
+      document.getElementById("retro-sal").textContent = fmtBRL(salAno);
+      document.getElementById("retro-juros").textContent = "Juros colhidos: " + fmtBRL(jurosAno);
+
+      if (typeof Chart !== "undefined") {
+        if (chartRetroInstance) chartRetroInstance.destroy();
+        const isLight = document.documentElement.getAttribute("data-theme") === "light";
+        const textColor = isLight ? "#64748b" : "#94a3b8";
+        const gridColor = isLight ? "rgba(15,23,42,0.06)" : "rgba(255,255,255,0.06)";
+        const valoresSerie = modoRetro === "ganho" ? histAno.map(h => h.evolucao) : histAno.map(h => h.total);
+        chartRetroInstance = new Chart(document.getElementById("chartRetro"), {
+          type: "bar",
+          data: { labels: histAno.map(h => h.mes), datasets: [{ label: modoRetro === "ganho" ? "Ganho no Mês" : "Patrimônio", data: valoresSerie, backgroundColor: histAno.map(h => h.evolucao >= 0 ? "#10b981" : "#f43f5e"), borderRadius: 6 }] },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => isPrivado() ? "R$ •••••" : fmtBRL(ctx.parsed.y) } } },
+            scales: { x: { grid: { display: false }, ticks: { color: textColor } }, y: { grid: { color: gridColor }, ticks: { color: textColor, callback: v => isPrivado() ? "••••" : "R$ " + Number(v).toLocaleString("pt-BR") } } }
+          }
+        });
+      }
+    }
+
+    function abrirInformeIR() {
+      if (!DATA) return;
+      const modal = document.getElementById("modal-ir");
+      const sel = document.getElementById("ir-ano-sel");
+      const anosSet = new Set();
+      (DATA.evolucaoPatrimonio || []).forEach(e => {
+        const m = String(e.mes || "");
+        const ano = m.includes("/") ? m.split("/")[1] : "";
+        if (ano) anosSet.add(ano.length === 2 ? "20" + ano : ano);
+      });
+      const anos = Array.from(anosSet).sort((a, b) => Number(b) - Number(a));
+      sel.innerHTML = anos.map(a => '<option value="' + a + '">' + a + '</option>').join("");
+      modal.style.display = "flex";
+      renderInformeIR();
+    }
+    function fecharInformeIR() { document.getElementById("modal-ir").style.display = "none"; }
+
+    function renderInformeIR() {
+      if (!DATA) return;
+      const anoSel = document.getElementById("ir-ano-sel").value;
+      const ano2 = anoSel.slice(-2);
+      const salAno = (DATA.resumoSalarios || []).filter(s => String(s.mes || "").endsWith("/" + ano2)).reduce((acc, s) => acc + (s.total || 0), 0);
+      const jurosAno = (DATA.rendimentos || []).filter(r => String(r.mesRef || "").endsWith("/" + ano2)).reduce((acc, r) => acc + (r.valor || 0), 0);
+      document.getElementById("ir-sal-total").textContent = fmtBRL(salAno);
+      document.getElementById("ir-rend-total").textContent = fmtBRL(jurosAno);
+      const ativas = (DATA.contas || []).filter(c => c.saldo > 0);
+      document.querySelector("#tbl-ir-bens tbody").innerHTML = ativas.map(c =>
+        '<tr><td><b>' + c.nome + '</b></td><td style="color:var(--text-muted);font-size:12px;">' + (c.taxa || 'Saldo em Conta / Aplicação') + '</td><td class="val-sensitive"><b>' + fmtBRL(c.saldo) + '</b></td></tr>'
+      ).join("");
+    }
+
+    function copiarTextoIR() {
+      if (!DATA) return;
+      const anoSel = document.getElementById("ir-ano-sel").value;
+      const ativas = (DATA.contas || []).filter(c => c.saldo > 0);
+      let linhas = ["RESUMO IR " + anoSel + " - WILLYANE", "Bens e Direitos (31/12):"];
+      ativas.forEach(c => linhas.push("- " + c.nome + " (" + (c.taxa || "Aplicação") + "): " + fmtBRL(c.saldo)));
+      linhas.push("Total Patrimônio: " + fmtBRL(DATA.kpis.patrimonioAtual));
+      linhas.push("Rendimentos Pague Menos: " + document.getElementById("ir-sal-total").textContent);
+      linhas.push("Lucros Colhidos Aplicações: " + document.getElementById("ir-rend-total").textContent);
+      navigator.clipboard.writeText(linhas.join("\n")).then(() => showToast("Resumo para IR copiado!")).catch(() => showToast("Não foi possível copiar."));
+    }
+
+    function copiarResumoWhatsApp() {
+      if (!DATA) return;
+      const k = DATA.kpis;
+      const pat = k.patrimonioAtual || 0;
+      const metaAlvo = (Math.floor(pat / 50000) + 1) * 50000;
+      const pctMeta = ((pat / metaAlvo) * 100).toFixed(1).replace(".", ",");
+      const sinal = k.evolucaoMesAtual >= 0 ? "+" : "";
+      const pctMes = ((k.pctCrescimentoMes || 0) * 100).toFixed(2).replace(".", ",");
+      const pctJuros = ((k.pctRendimentoPuro || 0) * 100).toFixed(2).replace(".", ",");
+      const salMes = (DATA.quinzenas || []).filter(q => q.mesRef === k.mesVigente).reduce((acc, q) => acc + (q.valor || 0), 0);
+
+      const msg = [
+        "📊 *FECHAMENTO PATRIMONIAL — " + k.mesVigente.toUpperCase() + "*",
+        "",
+        "💰 *Patrimônio Total:* " + fmtBRL(pat),
+        "📈 *Evolução no Mês:* " + sinal + fmtBRL(k.evolucaoMesAtual) + " (" + pctMes + "%)",
+        "✨ *Lucro Puro (Só Juros):* " + fmtBRL(k.lucroPuroMesAtual) + " (" + pctJuros + "% a.m.)",
+        "💼 *Salário Recebido no Mês:* " + fmtBRL(salMes),
+        "🎯 *Meta R$ " + (metaAlvo / 1000) + "k:* " + pctMeta + "% concluída!",
+        "",
+        "_Atualizado no Painel Willyane 🚀_"
+      ].join("\n");
+
+      navigator.clipboard.writeText(msg).then(() => showToast("📲 Resumo copiado! Só colar no WhatsApp da Willyane.")).catch(() => showToast("Não foi possível copiar."));
+    }
+
+    function simularFuturo() {
+      const p0 = DATA ? DATA.kpis.patrimonioAtual : 161433;
+      const aporte = Number(document.getElementById("sim-aporte").value || 0);
+      const taxaMes = Math.pow(1 + (Number(document.getElementById("sim-taxa").value || 10) / 100), 1 / 12) - 1;
+      const meses = Number(document.getElementById("sim-anos").value || 5) * 12;
+      let saldo = p0;
+      for (let i = 0; i < meses; i++) saldo = saldo * (1 + taxaMes) + aporte;
+      document.getElementById("sim-resultado").innerHTML =
+        '<div><div class="kpi-label">Patrimônio Hoje</div><div class="kpi-value val-sensitive" style="font-size:20px;">' + fmtBRL(p0) + '</div></div>' +
+        '<div><div class="kpi-label">Em ' + (meses / 12) + ' Anos</div><div class="kpi-value val-sensitive" style="font-size:20px;color:var(--green);">' + fmtBRL(saldo) + '</div></div>' +
+        '<div><div class="kpi-label">Renda Passiva (0,8%/mês)</div><div class="kpi-value val-sensitive" style="font-size:20px;color:var(--primary);">' + fmtBRL(saldo * 0.008) + '/mês</div></div>';
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btnInst = document.getElementById("btn-install-pwa");
+      if (btnInst) btnInst.style.display = "inline-flex";
+    });
+
+    async function instalarApp() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById("btn-install-pwa").style.display = "none";
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    if (localStorage.getItem("theme_willyane") === "light") document.documentElement.setAttribute("data-theme", "light");
+    if (localStorage.getItem("privacy_willyane") === "1") {
+      document.body.classList.add("privacy-mode");
+      document.getElementById("btn-privacy").textContent = "🙈 Mostrar";
+    }
+    if (document.getElementById("sal-data")) document.getElementById("sal-data").valueAsDate = new Date();
+    window.onload = carregarDados;
+  </script>
+</body>
+</html>
