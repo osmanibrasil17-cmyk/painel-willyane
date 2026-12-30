@@ -1,9 +1,10 @@
-const CACHE_NAME = "painel-willyane-v1";
+const CACHE_NAME = "painel-willyane-v2";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icon.svg",
+  "./icon-192.png",
+  "./icon-512.png",
   "./chart.umd.min.js"
 ];
 
@@ -25,7 +26,7 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const url = event.request.url;
-  if (url.includes("script.google.com") || url.includes("googleusercontent.com")) {
+  if (url.includes("google.com") || url.includes("googleusercontent.com")) {
     return;
   }
   event.respondWith(
