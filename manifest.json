@@ -1,5 +1,5 @@
 {
-  "id": "/painel-willyane/",
+  "id": "/painel-willyane/v4",
   "name": "Painel Willyane — Patrimônio & Renda",
   "short_name": "Painel Willyane",
   "description": "Controle patrimonial, salários e rendimentos da Willyane",
@@ -11,13 +11,13 @@
   "theme_color": "#ec4899",
   "icons": [
     {
-      "src": "./icon-192%20(1).png",
+      "src": "./icon-192%20(2).png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512%20(1).png",
+      "src": "./icon-512%20(2).png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
