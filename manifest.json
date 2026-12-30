@@ -1,9 +1,9 @@
 {
-  "id": "/painel-willyane/v3",
+  "id": "/painel-willyane/",
   "name": "Painel Willyane — Patrimônio & Renda",
   "short_name": "Painel Willyane",
   "description": "Controle patrimonial, salários e rendimentos da Willyane",
-  "start_url": "./index.html?v=3",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
