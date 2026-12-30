@@ -8,67 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Painel Willyane">
   <title>Painel Willyane — Patrimônio &amp; Renda</title>
-    <link id="dynamic-manifest" rel="manifest" href="./manifest.json">
-  <script>
-    (function() {
-      function criarIconePNG(size) {
-        const c = document.createElement("canvas");
-        c.width = size; c.height = size;
-        const ctx = c.getContext("2d");
-        const r = size * 0.22;
-        ctx.beginPath();
-        ctx.moveTo(r, 0); ctx.lineTo(size - r, 0); ctx.quadraticCurveTo(size, 0, size, r);
-        ctx.lineTo(size, size - r); ctx.quadraticCurveTo(size, size, size - r, size);
-        ctx.lineTo(r, size); ctx.quadraticCurveTo(0, size, 0, size - r);
-        ctx.lineTo(0, r); ctx.quadraticCurveTo(0, 0, r, 0); ctx.closePath();
-        const grad = ctx.createLinearGradient(0, 0, size, size);
-        grad.addColorStop(0, "#ec4899");
-        grad.addColorStop(0.55, "#a855f7");
-        grad.addColorStop(1, "#6366f1");
-        ctx.fillStyle = grad;
-        ctx.fill();
-
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = size * 0.055;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-        ctx.moveTo(size * 0.22, size * 0.58);
-        ctx.lineTo(size * 0.40, size * 0.44);
-        ctx.lineTo(size * 0.56, size * 0.50);
-        ctx.lineTo(size * 0.77, size * 0.26);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(size * 0.63, size * 0.25);
-        ctx.lineTo(size * 0.78, size * 0.25);
-        ctx.lineTo(size * 0.78, size * 0.40);
-        ctx.stroke();
-
-        ctx.fillStyle = "#10b981";
-        ctx.beginPath();
-        ctx.arc(size * 0.78, size * 0.25, size * 0.038, 0, Math.PI * 2);
-        ctx.fill();
-        return c.toDataURL("image/png");
-      }
-
-      const manifestObj = {
-        name: "Painel Willyane — Patrimônio & Renda",
-        short_name: "Painel Willyane",
-        start_url: location.href.split("?")[0].split("#")[0],
-        scope: "./",
-        display: "standalone",
-        background_color: "#090d16",
-        theme_color: "#ec4899",
-        icons: [
-          { src: criarIconePNG(192), sizes: "192x192", type: "image/png", purpose: "any maskable" },
-          { src: criarIconePNG(512), sizes: "512x512", type: "image/png", purpose: "any maskable" }
-        ]
-      };
-      const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-      document.getElementById("dynamic-manifest").setAttribute("href", URL.createObjectURL(blob));
-    })();
-  </script>
+  <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon.svg">
   <script src="./chart.umd.min.js"></script>
