@@ -586,9 +586,10 @@
             <div class="kpi-label" style="color:#10b981;">📈 Rendimento Puro (Contas)</div>
             <div class="kpi-value val-sensitive" id="lucro-kpi-rend" style="font-size:21px;color:#10b981;">R$ 0,00</div>
           </div>
-          <div>
-            <div class="kpi-label" style="color:#a855f7;">🏆 Total Gerado no Período</div>
+                   <div>
+            <div class="kpi-label" style="color:#a855f7;">🚀 Evolução no Patrimônio</div>
             <div class="kpi-value val-sensitive" id="lucro-kpi-total" style="font-size:21px;color:#a855f7;">R$ 0,00</div>
+            <div class="kpi-sub" id="lucro-kpi-gerado" style="font-size:11px;">Gerado (Sal+Juros): R$ 0,00</div>
           </div>
           <div>
             <div class="kpi-label">⚡ Poder do Rendimento</div>
@@ -1134,7 +1135,13 @@
       const pctSal = totalSal > 0 ? (totalRend / totalSal) * 100 : 0;
       document.getElementById("lucro-kpi-sal").textContent = fmtBRL(totalSal);
       document.getElementById("lucro-kpi-rend").textContent = fmtBRL(totalRend);
-      document.getElementById("lucro-kpi-total").textContent = fmtBRL(totalGeral);
+           const evolPatPeriodo = (filtroLucroPeriodo === "MES_ATUAL")
+        ? (DATA.kpis.evolucaoMesAtual || 0)
+        : (DATA.evolucaoPatrimonio || []).filter(e => mesesAlvo.has(e.mesRef)).reduce((acc, e) => acc + (e.evolucao || 0), 0);
+      const sinalEvolPat = evolPatPeriodo >= 0 ? "+" : "";
+      document.getElementById("lucro-kpi-total").textContent = sinalEvolPat + fmtBRL(evolPatPeriodo);
+      const elGerado = document.getElementById("lucro-kpi-gerado");
+      if (elGerado) elGerado.textContent = "Gerado (Sal + Juros): " + fmtBRL(totalGeral);
       document.getElementById("lucro-kpi-pct").textContent = pctSal.toFixed(0) + "%";
       document.getElementById("bar-sal").style.width = (totalGeral > 0 ? (totalSal / totalGeral) * 100 : 50) + "%";
       document.getElementById("bar-rend").style.width = (totalGeral > 0 ? (totalRend / totalGeral) * 100 : 50) + "%";
