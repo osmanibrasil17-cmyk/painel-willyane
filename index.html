@@ -391,9 +391,31 @@
     </section>
     <!-- 2. CONTAS -->
     <section id="sec-contas" class="section">
+            <div class="card card-hero" id="box-transferir-conta" style="display:none;margin-bottom:20px;border-color:var(--accent);">
+        <div class="card-header">
+          <span class="card-title">🔄 Transferir Saldo Entre Contas (Sem Lucro Falso)</span>
+          <button class="btn btn-sm" onclick="toggleBoxTransferir()">✖ Fechar</button>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Sai de (Origem)</label>
+            <select id="transf-origem"></select>
+          </div>
+          <div class="form-group">
+            <label>Vai para (Destino)</label>
+            <select id="transf-destino"></select>
+          </div>
+          <div class="form-group" style="max-width:220px;">
+            <label>Valor Transferido (R$)</label>
+            <input id="transf-valor" type="number" step="0.01" placeholder="Ex: 5000.00">
+          </div>
+          <button class="btn btn-primary" onclick="salvarTransferenciaConta()">🔄 Confirmar Transferência</button>
+        </div>
+      </div>
+
       <div class="card card-hero" id="box-aporte-rapido" style="display:none;margin-bottom:20px;">
         <div class="card-header">
-          <span class="card-title">➕ Aportar Dinheiro Novo em Conta Existente</span>
+          <span class="card-title">➕ Aportar Dinheiro Novo em Conta Existente</span>       
           <button class="btn btn-sm" onclick="toggleBoxAporte()">✖ Fechar</button>
         </div>
         <div class="form-row">
@@ -462,11 +484,12 @@
             <span class="card-title">Fechamento da Conta (Saldo + Lucro em 1 Lugar)</span>
             <div id="checklist-fechamento-status" style="font-size:12px;margin-top:4px;font-weight:600;"></div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn" onclick="toggleBoxAporte()">➕ Aportar em Existente</button>
-            <button class="btn" onclick="toggleBoxNovaConta()">✨ Novo Investimento</button>
-            <button class="btn" onclick="abrirNovoMes()">📅 Abrir Novo Mês</button>
-          </div>
+                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
+         <button class="btn" style="border-color:var(--accent);color:#c084fc;" onclick="toggleBoxTransferir()">🔄 Transferir</button>
+         <button class="btn" onclick="toggleBoxAporte()">➕ Aportar em Existente</button>
+         <button class="btn" onclick="toggleBoxNovaConta()">✨ Novo Investimento</button>
+         <button class="btn" onclick="abrirNovoMes()">📅 Abrir Novo Mês</button>
+       </div>
         </div>
         <div class="form-row" style="margin-bottom:12px;">
           <div class="form-group">
@@ -962,7 +985,19 @@
     function toggleBoxAporte() {
       const box = document.getElementById("box-aporte-rapido");
       box.style.display = box.style.display === "none" ? "block" : "none";
-      if (box.style.display === "block") document.getElementById("aporte-conta-val").focus();
+      if (box.style.display === "block") {
+        document.getElementById("box-transferir-conta").style.display = "none";
+        document.getElementById("aporte-conta-val").focus();
+      }
+    }
+
+    function toggleBoxTransferir() {
+      const box = document.getElementById("box-transferir-conta");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+      if (box.style.display === "block") {
+        document.getElementById("box-aporte-rapido").style.display = "none";
+        document.getElementById("transf-valor").focus();
+      }
     }
 
     function setPeriodoChart(meses, btn) {
@@ -1007,12 +1042,15 @@
       if (!DATA) return;
       const sel = document.getElementById("conta-nome");
       const selAporte = document.getElementById("aporte-conta-nome");
+      const selOrig = document.getElementById("transf-origem");
+      const selDest = document.getElementById("transf-destino");
       const atual = sel.value;
 
-      const ativas = (DATA.contas || new Array()).filter(c => c.saldo > 0);
+      const todas = DATA.contas || new Array();
+      const ativas = todas.filter(c => c.saldo > 0);
       const pendentes = ativas.filter(c => !c.fechadaNoMes);
       const fechadas = ativas.filter(c => c.fechadaNoMes);
-      const zeradas = (DATA.contas || new Array()).filter(c => c.saldo === 0);
+      const zeradas = todas.filter(c => c.saldo === 0);
 
       const statusEl = document.getElementById("checklist-fechamento-status");
       const mesRefCheck = DATA.kpis.mesRefPainel || DATA.kpis.mesVigente;
@@ -1028,16 +1066,55 @@
         return '<option value="' + c.nome + '">' + prefixo + c.nome + (c.taxa ? ' (' + c.taxa + ')' : '') + '</option>';
       }).join("");
 
-      if (selAporte) {
-        selAporte.innerHTML = getContasOrdenadasAgrupadas(ativas).map(c =>
-          '<option value="' + c.nome + '">' + c.nome + ' (' + fmtBRL(c.saldo) + ')</option>'
+      const agrupadasAtivas = getContasOrdenadasAgrupadas(ativas);
+      const optsAtivas = agrupadasAtivas.map(c =>
+        '<option value="' + c.nome + '">' + c.nome + ' (' + fmtBRL(c.saldo) + ')</option>'
+      ).join("");
+
+      if (selAporte) selAporte.innerHTML = optsAtivas;
+      if (selOrig) selOrig.innerHTML = optsAtivas;
+
+      if (selDest) {
+        const agrupadasTodas = getContasOrdenadasAgrupadas(todas);
+        selDest.innerHTML = agrupadasTodas.map(c =>
+          '<option value="' + c.nome + '">' + (c.saldo === 0 ? "⚪ " : "") + c.nome + ' (' + fmtBRL(c.saldo) + ')</option>'
         ).join("");
+        if (agrupadasTodas.length > 1) selDest.selectedIndex = 1;
       }
 
       if (atual && ordenadasSelect.some(c => c.nome === atual)) sel.value = atual;
       else if (pendentes.length > 0) sel.value = pendentes[0].nome;
     }
 
+    async function salvarTransferenciaConta() {
+      if (isSubmitting) return;
+      const origem = document.getElementById("transf-origem").value;
+      const destino = document.getElementById("transf-destino").value;
+      const valor = Number(document.getElementById("transf-valor").value);
+
+      if (!origem || !destino) return showToast("Selecione origem e destino.");
+      if (origem.toUpperCase() === destino.toUpperCase()) return showToast("Origem e destino devem ser diferentes.");
+      if (!Number.isFinite(valor) || valor <= 0) return showToast("Informe um valor de transferência válido.");
+
+      const contaOrigObj = (DATA.contas || new Array()).find(c => c.nome.toUpperCase() === origem.toUpperCase());
+      if (contaOrigObj && contaOrigObj.saldo < valor - 0.001) {
+        return showToast("Saldo insuficiente em " + origem + " (" + fmtBRL(contaOrigObj.saldo) + ").");
+      }
+
+      isSubmitting = true;
+      showToast("Transferindo saldo e reordenando planilha...");
+      try {
+        DATA = await apiPost({ cmd: "transferirConta", origem, destino, valor });
+        document.getElementById("transf-valor").value = "";
+        toggleBoxTransferir();
+        renderTudoAtualizado();
+        showToast("🔄 Transferência de " + fmtBRL(valor) + " concluída!");
+      } catch (err) {
+        showToast("Erro: " + err.message);
+      } finally {
+        isSubmitting = false;
+      }
+    }
     function verificarAvisoZero() {
       const valStr = document.getElementById("conta-val").value;
       const aviso = document.getElementById("aviso-conta-zerada");
