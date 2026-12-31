@@ -1115,7 +1115,7 @@
     }
     function renderLucrosView() {
       if (!DATA) return;
-      const mesVigente = DATA.kpis.mesVigente;
+      const mesVigente = DATA.kpis.mesRefPainel || DATA.kpis.mesVigente;
       const histMeses = (DATA.evolucaoPatrimonio || []).map(e => e.mesRef);
       const anoAtual2 = mesVigente.includes("/") ? mesVigente.split("/")[1] : "";
 
@@ -1340,16 +1340,18 @@
     function renderAll() {
       if (!DATA) return;
       const { kpis, quinzenas, evolucaoPatrimonio } = DATA;
-      document.getElementById("sub-mes").textContent = "Mês vigente: " + kpis.mesVigente;
+    document.getElementById("sub-mes").textContent = kpis.rotuloPosicao || ("Mês vigente: " + kpis.mesVigente);
 
-      document.getElementById("kpi-patrimonio").textContent = fmtBRL(kpis.patrimonioAtual);
-      const sinalMes = kpis.evolucaoMesAtual >= 0 ? "+" : "";
-      const pctTotalTxt = ((kpis.pctCrescimentoMes || 0) * 100).toFixed(2).replace(".", ",") + "%";
-      const pctJurosTxt = ((kpis.pctRendimentoPuro || 0) * 100).toFixed(2).replace(".", ",") + "%";
-      document.getElementById("kpi-evol-mes").innerHTML =
-        "Mês: " + sinalMes + fmtBRL(kpis.evolucaoMesAtual) +
-        ' <span style="opacity:0.85;">(' + pctTotalTxt + ')</span>' +
-        '<div style="margin-top:4px;font-size:11px;color:var(--blue);">📈 Só juros: <b>' + pctJurosTxt + ' a.m.</b></div>';
+    document.getElementById("kpi-patrimonio").textContent = fmtBRL(kpis.patrimonioAtual);
+    const sinalMes = kpis.evolucaoMesAtual >= 0 ? "+" : "";
+    const pctTotalTxt = ((kpis.pctCrescimentoMes || 0) * 100).toFixed(2).replace(".", ",") + "%";
+    const pctJurosVal = kpis.pctRendimentoPuro > 0 ? kpis.pctRendimentoPuro : (kpis.pctRendimentoRef || 0);
+    const pctJurosTxt = (pctJurosVal * 100).toFixed(2).replace(".", ",") + "%";
+    const refJurosLbl = (kpis.mesRefPainel && kpis.mesRefPainel !== kpis.mesVigente) ? " (" + kpis.mesRefPainel + ")" : "";
+    document.getElementById("kpi-evol-mes").innerHTML =
+      "Mês: " + sinalMes + fmtBRL(kpis.evolucaoMesAtual) +
+      ' <span style="opacity:0.85;">(' + pctTotalTxt + ')</span>' +
+      '<div style="margin-top:4px;font-size:11px;color:var(--blue);">📈 Só juros' + refJurosLbl + ': <b>' + pctJurosTxt + ' a.m.</b></div>';
 
       const pat = kpis.patrimonioAtual || 0;
       const metaAlvo = (Math.floor(pat / 50000) + 1) * 50000;
@@ -1665,16 +1667,20 @@
       const pctMeta = ((pat / metaAlvo) * 100).toFixed(1).replace(".", ",");
       const sinal = k.evolucaoMesAtual >= 0 ? "+" : "";
       const pctMes = ((k.pctCrescimentoMes || 0) * 100).toFixed(2).replace(".", ",");
-      const pctJuros = ((k.pctRendimentoPuro || 0) * 100).toFixed(2).replace(".", ",");
-      const salMes = (DATA.quinzenas || []).filter(q => q.mesRef === k.mesVigente).reduce((acc, q) => acc + (q.valor || 0), 0);
+
+      const lucroPuro = k.lucroPuroMesAtual > 0 ? k.lucroPuroMesAtual : (k.lucroRefPainel || 0);
+      const pctJurosVal = k.pctRendimentoPuro > 0 ? k.pctRendimentoPuro : (k.pctRendimentoRef || 0);
+      const pctJuros = (pctJurosVal * 100).toFixed(2).replace(".", ",");
+      const mesRefResumo = k.mesRefPainel || k.mesVigente;
+      const salMes = (DATA.quinzenas || []).filter(q => q.mesRef === mesRefResumo).reduce((acc, q) => acc + (q.valor || 0), 0);
 
       const msg = [
         "📊 *FECHAMENTO PATRIMONIAL — " + k.mesVigente.toUpperCase() + "*",
         "",
         "💰 *Patrimônio Total:* " + fmtBRL(pat),
         "📈 *Evolução no Mês:* " + sinal + fmtBRL(k.evolucaoMesAtual) + " (" + pctMes + "%)",
-        "✨ *Lucro Puro (Só Juros):* " + fmtBRL(k.lucroPuroMesAtual) + " (" + pctJuros + "% a.m.)",
-        "💼 *Salário Recebido no Mês:* " + fmtBRL(salMes),
+        "✨ *Lucro Puro (Só Juros):* " + fmtBRL(lucroPuro) + " (" + pctJuros + "% a.m.)",
+        "💼 *Salário Recebido (" + mesRefResumo + "):* " + fmtBRL(salMes),
         "🎯 *Meta R$ " + (metaAlvo / 1000) + "k:* " + pctMeta + "% concluída!",
         "",
         "_Atualizado no Painel Willyane 🚀_"
