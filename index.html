@@ -65,11 +65,12 @@
       transition: filter 0.2s ease;
     }
 
+    /* Sidebar Compacta (172px no Desktop) */
     .sidebar {
-      width: 260px;
+      width: 172px;
       background: var(--surface);
       border-right: 1px solid var(--border);
-      padding: 24px 16px;
+      padding: 20px 10px;
       display: flex;
       flex-direction: column;
       position: fixed;
@@ -77,38 +78,38 @@
       z-index: 100;
     }
     .brand {
-      display: flex; align-items: center; gap: 12px;
-      padding: 0 12px 24px;
+      display: flex; align-items: center; gap: 10px;
+      padding: 0 6px 18px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
     .brand-icon {
-      width: 40px; height: 40px; border-radius: 12px;
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
       background: linear-gradient(135deg, var(--primary), var(--accent));
       display: flex; align-items: center; justify-content: center;
-      color: #fff; box-shadow: 0 4px 16px var(--primary-glow);
+      color: #fff; box-shadow: 0 4px 14px var(--primary-glow);
     }
-    .brand-title { font-weight: 700; font-size: 16px; }
-    .brand-sub { font-size: 11px; color: var(--text-muted); }
+    .brand-title { font-weight: 800; font-size: 13.5px; line-height: 1.2; }
+    .brand-sub { font-size: 10px; color: var(--text-muted); }
 
     .nav-item {
-      display: flex; align-items: center; gap: 12px;
-      padding: 12px 14px; border-radius: 12px;
+      display: flex; align-items: center; gap: 9px;
+      padding: 10px 11px; border-radius: 11px;
       color: var(--text-muted); cursor: pointer;
-      font-size: 14px; font-weight: 500;
-      transition: all 0.2s ease; margin-bottom: 6px;
+      font-size: 13px; font-weight: 600;
+      transition: all 0.2s ease; margin-bottom: 5px;
       border: none; background: transparent; width: 100%; text-align: left;
       white-space: nowrap;
     }
     .nav-item:hover { background: var(--surface-hover); color: var(--text); }
     .nav-item.active {
       background: linear-gradient(135deg, var(--primary), var(--accent));
-      color: #fff; box-shadow: 0 4px 14px var(--primary-glow); font-weight: 600;
+      color: #fff; box-shadow: 0 4px 14px var(--primary-glow);
     }
 
-    .main { margin-left: 260px; flex: 1; padding: 28px 32px; max-width: 1440px; width: 100%; min-width: 0; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 12px; flex-wrap: wrap; }
-    .page-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .main { margin-left: 172px; flex: 1; padding: 24px 28px; max-width: 1520px; width: 100%; min-width: 0; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; gap: 12px; flex-wrap: wrap; }
+    .page-title { font-size: 23px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .page-sub { font-size: 13px; color: var(--text-muted); margin-top: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .topbar-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
@@ -116,13 +117,14 @@
       display: inline-flex; align-items: center; gap: 6px;
       padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
       background: var(--green-bg); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.25);
+      cursor: pointer;
     }
     .sync-pill.offline {
       background: rgba(245, 158, 11, 0.16); color: #fbbf24; border-color: rgba(245, 158, 11, 0.3);
     }
 
     .btn {
-      padding: 9px 13px; border-radius: 11px; font-size: 12.5px; font-weight: 600;
+      padding: 8px 12px; border-radius: 11px; font-size: 12.5px; font-weight: 600;
       cursor: pointer; border: 1px solid var(--border);
       background: var(--surface); color: var(--text);
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -132,35 +134,56 @@
     .btn-primary { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; border-color: transparent; box-shadow: 0 4px 14px var(--primary-glow); }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
 
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 24px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 24px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 22px; }
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); min-width: 0;
+      border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); min-width: 0;
     }
     .card-hero {
       border: 1px solid rgba(236, 72, 153, 0.35);
       background: linear-gradient(145deg, var(--surface), rgba(236, 72, 153, 0.06));
     }
     .kpi-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
-    .kpi-value { font-size: 24px; font-weight: 800; margin: 8px 0 6px; letter-spacing: -0.02em; }
+    .kpi-value { font-size: 23px; font-weight: 800; margin: 7px 0 6px; letter-spacing: -0.02em; }
     .kpi-sub { font-size: 12px; color: var(--text-muted); }
 
     .kpi-salario-linhas { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
     .kpi-salario-mes { color: #10b981; font-weight: 700; font-size: 12px; }
     .kpi-salario-ano { color: #10b981; font-weight: 600; font-size: 12px; opacity: 0.92; }
 
-    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; flex-wrap: wrap; }
     .card-title { font-size: 15px; font-weight: 700; }
 
-    .chip-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .chip-group { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
     .chip {
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
       border: 1px solid var(--border); background: var(--bg); color: var(--text-muted);
       cursor: pointer; transition: all 0.15s ease;
     }
     .chip:hover { color: var(--text); border-color: var(--primary); }
     .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Seletor Histórico Blindado para Tema Escuro e Claro */
+    .mx-mes-sel {
+      padding: 4px 9px; font-size: 11.5px; font-weight: 600; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      cursor: pointer; outline: none;
+    }
+    .mx-mes-sel option {
+      background: #121827; color: #f8fafc;
+    }
+    [data-theme="light"] .mx-mes-sel option {
+      background: #ffffff; color: #0f172a;
+    }
+
+    /* Banner Interativo Estilo Google Finance */
+    .gf-range-banner {
+      display: none; position: absolute; top: 8px; left: 12px; z-index: 10;
+      background: var(--surface); border: 1px solid var(--primary);
+      padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      box-shadow: var(--shadow); pointer-events: none;
+    }
 
     .progress-wrap { display: flex; align-items: center; gap: 8px; min-width: 110px; }
     .progress-bar { flex: 1; height: 6px; background: var(--bg); border-radius: 999px; overflow: hidden; }
@@ -171,7 +194,7 @@
     .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th { text-align: left; padding: 10px 12px; color: var(--text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    td { padding: 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: var(--surface-hover); }
     tr.row-group-head td { background: rgba(236, 72, 153, 0.06); font-size: 11px; font-weight: 800; color: var(--primary); padding: 7px 12px; letter-spacing: 0.04em; text-transform: uppercase; }
@@ -199,7 +222,7 @@
     .section.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    .chart-box { position: relative; height: 280px; width: 100%; }
+    .chart-box { position: relative; height: 270px; width: 100%; }
     .toast {
       position: fixed; bottom: 24px; right: 24px; background: var(--surface);
       border: 1px solid var(--primary); padding: 14px 20px; border-radius: 12px;
@@ -212,20 +235,26 @@
       .sim-box { grid-template-columns: 1fr; }
     }
 
-    @media (max-width: 768px) {
+    /* Barra Inferior Fixa com 6 Ícones + Nomes Curtos Lado a Lado (Sem Deslizar) */
+    @media (max-width: 767px) {
       html, body { overflow-x: hidden; max-width: 100vw; }
       .brand { display: none; }
       .sidebar {
         top: auto; bottom: 0; left: 0; right: 0;
-        width: 100vw; height: 64px;
-        flex-direction: row; align-items: center; justify-content: flex-start;
-        padding: 6px 10px; border-right: none; border-top: 1px solid var(--border);
-        overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 6px;
+        width: 100vw; height: 62px;
+        display: grid; grid-template-columns: repeat(6, 1fr);
+        align-items: center; justify-items: center;
+        padding: 4px 2px; border-right: none; border-top: 1px solid var(--border);
+        overflow: hidden; gap: 2px;
         backdrop-filter: blur(14px);
       }
-      .sidebar::-webkit-scrollbar { display: none; }
-      .nav-item { width: auto; margin-bottom: 0; padding: 8px 12px; font-size: 12px; flex-shrink: 0; }
-      .main { margin-left: 0; padding: 12px 12px 86px; width: 100vw; max-width: 100vw; overflow-x: hidden; }
+      .nav-item {
+        width: 100%; height: 100%; margin-bottom: 0; padding: 4px 2px;
+        flex-direction: column; justify-content: center; align-items: center; gap: 2px;
+        font-size: 10px; line-height: 1.1; text-align: center; border-radius: 9px;
+      }
+      .nav-item .nav-ico { font-size: 16px; line-height: 1; }
+      .main { margin-left: 0; padding: 12px 12px 80px; width: 100vw; max-width: 100vw; overflow-x: hidden; }
       .topbar { margin-bottom: 16px; gap: 10px; }
       .page-title { font-size: 20px; }
       .topbar-actions { width: 100%; }
@@ -235,10 +264,10 @@
       .grid-2 { grid-template-columns: 1fr !important; gap: 14px; margin-bottom: 14px; }
       .sim-box { grid-template-columns: 1fr !important; gap: 12px; }
       .kpi-value { font-size: 18px; }
-      .chart-box { height: 240px; width: 100%; }
+      .chart-box { height: 235px; width: 100%; }
       .form-group { min-width: 100%; }
       .btn { min-height: 40px; }
-      .toast { bottom: 78px; right: 12px; left: 12px; text-align: center; }
+      .toast { bottom: 74px; right: 12px; left: 12px; text-align: center; }
     }
   </style>
 </head>
@@ -246,7 +275,7 @@
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-icon">
-        <svg width="22" height="22" viewBox="0 0 100 100" fill="none">
+        <svg width="20" height="20" viewBox="0 0 100 100" fill="none">
           <rect x="18" y="56" width="11" height="24" rx="3" fill="white" fill-opacity="0.28"/>
           <rect x="35" y="46" width="11" height="34" rx="3" fill="white" fill-opacity="0.28"/>
           <rect x="52" y="38" width="11" height="42" rx="3" fill="white" fill-opacity="0.28"/>
@@ -261,19 +290,19 @@
         <div class="brand-sub">Patrimônio &amp; Renda</div>
       </div>
     </div>
-    <button class="nav-item active" onclick="nav('visao', this)">📊 Visão Geral</button>
-    <button class="nav-item" onclick="nav('contas', this)">🏦 Contas</button>
-    <button class="nav-item" onclick="nav('salarios', this)">💼 Pague Menos</button>
-    <button class="nav-item" onclick="nav('lucros', this)">💰 Lucro &amp; Rendimento</button>
-    <button class="nav-item" onclick="nav('metas', this)">🎯 Metas &amp; Sonhos</button>
-    <button class="nav-item" onclick="nav('simulador', this)">⚖️ Simulador</button>
+    <button class="nav-item active" onclick="nav('visao', this)"><span class="nav-ico">🏠</span><span>Início</span></button>
+    <button class="nav-item" onclick="nav('contas', this)"><span class="nav-ico">🏦</span><span>Contas</span></button>
+    <button class="nav-item" onclick="nav('salarios', this)"><span class="nav-ico">💼</span><span>Salário</span></button>
+    <button class="nav-item" onclick="nav('lucros', this)"><span class="nav-ico">💰</span><span>Rendimentos</span></button>
+    <button class="nav-item" onclick="nav('metas', this)"><span class="nav-ico">🎯</span><span>Metas</span></button>
+    <button class="nav-item" onclick="nav('analises', this)"><span class="nav-ico">📊</span><span>Análises</span></button>
   </aside>
 
   <main class="main">
     <div class="topbar">
       <div>
         <div class="page-title">
-          <span id="header-title">Visão Geral</span>
+          <span id="header-title">Início</span>
           <span class="sync-pill" id="sync-status-pill" onclick="sincronizarFilaOffline()" title="Clique para sincronizar">🟢 Sincronizando...</span>
         </div>
         <div class="page-sub" id="sub-mes">Sincronizando dados...</div>
@@ -289,11 +318,17 @@
       </div>
     </div>
 
-    <!-- 1. VISÃO GERAL -->
+    <!-- 1. INÍCIO -->
     <section id="sec-visao" class="section active">
       <div class="grid-4">
         <div class="card card-hero">
-          <div class="kpi-label">Patrimônio Vigente</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <div class="kpi-label" id="kpi-pat-label">Patrimônio Vigente</div>
+            <div class="chip-group" onclick="event.stopPropagation()">
+              <button type="button" class="chip active" id="btn-pat-atual" style="padding:3px 8px;font-size:10.5px;" onclick="selecionarMesPatrimonio('ATUAL')">Atual</button>
+              <select id="pat-mes-anterior-sel" class="mx-mes-sel" onchange="selecionarMesPatrimonio(this.value)"></select>
+            </div>
+          </div>
           <div class="kpi-value val-sensitive" id="kpi-patrimonio">—</div>
           <div class="kpi-sub"><span class="badge badge-green val-sensitive" id="kpi-evol-mes">Mês: —</span></div>
         </div>
@@ -334,14 +369,17 @@
               <button class="chip" onclick="setPeriodoChart(0, this)">Tudo</button>
             </div>
           </div>
-          <div class="chart-box"><canvas id="chartEvolucao"></canvas></div>
+          <div class="chart-box" style="touch-action:pan-y;user-select:none;">
+            <div id="gf-range-banner" class="gf-range-banner val-sensitive"></div>
+            <canvas id="chartEvolucao"></canvas>
+          </div>
         </div>
         <div class="card">
           <div class="card-header">
             <span class="card-title">Distribuição por Conta</span>
-            <div class="chip-group">
+            <div class="chip-group" onclick="event.stopPropagation()">
               <button type="button" class="chip active" id="btn-visao-mes-atual" onclick="selecionarMesVisao('ATUAL')">Mês Atual</button>
-              <select id="visao-mes-anterior-sel" onchange="selecionarMesVisao(this.value)" style="padding:5px 10px;font-size:12px;border-radius:999px;"></select>
+              <select id="visao-mes-anterior-sel" class="mx-mes-sel" onchange="selecionarMesVisao(this.value)"></select>
             </div>
           </div>
           <div id="visao-mes-resumo-banner" style="display:none;background:var(--bg);padding:8px 12px;border-radius:10px;font-size:12px;margin-bottom:10px;border:1px solid var(--border);"></div>
@@ -357,9 +395,8 @@
       </div>
     </section>
 
-    <!-- 2. CONTAS (CHECKLIST + APORTE RÁPIDO + FECHAMENTO + AGRUPAMENTO POR BANCO) -->
+    <!-- 2. CONTAS -->
     <section id="sec-contas" class="section">
-      <!-- Box Aporte Rápido em Conta Existente -->
       <div class="card card-hero" id="box-aporte-rapido" style="display:none;margin-bottom:20px;">
         <div class="card-header">
           <span class="card-title">➕ Aportar Dinheiro Novo em Conta Existente</span>
@@ -378,7 +415,6 @@
         </div>
       </div>
 
-      <!-- Box Novo Investimento -->
       <div class="card card-hero" id="box-nova-conta" style="display:none;margin-bottom:20px;">
         <div class="card-header">
           <span class="card-title">✨ Cadastrar Novo Investimento</span>
@@ -426,7 +462,6 @@
         </div>
       </div>
 
-      <!-- Fechamento Unificado + Checklist de Progresso -->
       <div class="card" style="margin-bottom:20px;">
         <div class="card-header">
           <div>
@@ -459,7 +494,7 @@
         </div>
 
         <div id="aviso-conta-zerada" style="display:none;background:var(--red-bg);color:var(--red);padding:10px 14px;border-radius:10px;font-size:12px;font-weight:600;margin-bottom:12px;">
-          ⚠️ Saldo zerado: ao salvar, esta conta será marcada como encerrada e enviada para o final da lista (o lucro colhido acima será registrado normalmente).
+          ⚠️ Saldo zerado: ao salvar, esta conta será marcada como encerrada e enviada para o final da lista.
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
@@ -471,10 +506,9 @@
         </div>
       </div>
 
-      <!-- Tabela Agrupada por Banco com DY Mês (%) e VS. Mês Ant. -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Saldo Atual Agrupado por Banco</span>
+          <span class="card-title">Saldo Atual por Instituição</span>
           <label class="toggle-check">
             <input type="checkbox" id="chk-zeradas" onchange="renderContasTable()"> Mostrar encerradas / zeradas
           </label>
@@ -496,6 +530,8 @@
         </div>
       </div>
     </section>
+
+    <!-- 3. SALÁRIO (PAGUE MENOS) -->
     <section id="sec-salarios" class="section">
       <div class="card" style="margin-bottom:20px;">
         <div class="card-header"><span class="card-title">Lançar Nova Quinzena / Extra</span></div>
@@ -565,10 +601,11 @@
       </div>
     </section>
 
+    <!-- 4. RENDIMENTOS (ULTRA LIMPO: RESUMO + DETALHAMENTO SEM OBS REPETITIVAS) -->
     <section id="sec-lucros" class="section">
       <div class="card card-hero" style="margin-bottom:20px;">
         <div class="card-header">
-          <span class="card-title">✨ Resumo: Salário vs. Lucro das Contas</span>
+          <span class="card-title">✨ Resumo: Salário vs. Rendimento das Contas</span>
           <div class="chip-group">
             <button type="button" class="chip active" id="btn-lucro-mes-atual" onclick="setFiltroPeriodoLucro('MES_ATUAL')">Mês Atual</button>
             <button type="button" class="chip" id="btn-lucro-3m" onclick="setFiltroPeriodoLucro('3M')">3M</button>
@@ -586,10 +623,10 @@
             <div class="kpi-label" style="color:#10b981;">📈 Rendimento Puro (Contas)</div>
             <div class="kpi-value val-sensitive" id="lucro-kpi-rend" style="font-size:21px;color:#10b981;">R$ 0,00</div>
           </div>
-                   <div>
+          <div>
             <div class="kpi-label" style="color:#a855f7;">🚀 Evolução no Patrimônio</div>
             <div class="kpi-value val-sensitive" id="lucro-kpi-total" style="font-size:21px;color:#a855f7;">R$ 0,00</div>
-            <div class="kpi-sub" id="lucro-kpi-gerado" style="font-size:11px;">Gerado (Sal+Juros): R$ 0,00</div>
+            <div class="kpi-sub" id="lucro-kpi-gerado" style="font-size:11px;">Gerado (Sal + Juros): R$ 0,00</div>
           </div>
           <div>
             <div class="kpi-label">⚡ Poder do Rendimento</div>
@@ -609,39 +646,6 @@
         </div>
       </div>
 
-      <div class="card" style="margin-bottom:20px;">
-        <div class="card-header">
-          <span class="card-title">🗽 Termômetro de Liberdade Financeira (Cobertura do Custo de Vida)</span>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <span style="font-size:12px;color:var(--text-muted);">Custo Mensal (R$):</span>
-            <input id="custo-vida-input" type="number" step="100" value="2500" onchange="salvarCustoVida()" style="width:110px;padding:6px 10px;font-size:13px;font-weight:700;">
-          </div>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
-          <span style="font-size:13px;color:var(--text-muted);" id="liberdade-texto">Os juros cobrem <b>0%</b> do custo de vida.</span>
-          <span style="font-size:16px;font-weight:800;color:var(--green);" id="liberdade-pct">0%</span>
-        </div>
-        <div style="height:12px;background:var(--bg);border-radius:999px;overflow:hidden;">
-          <div id="liberdade-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#10b981,#38bdf8);transition:width 0.4s;"></div>
-        </div>
-      </div>
-
-      <div class="grid-2" style="margin-bottom:20px;">
-        <div class="card">
-          <div class="card-header"><span class="card-title">❄️ Bola de Neve dos Juros (Mês a Mês)</span></div>
-          <div class="chart-box" style="height:230px;"><canvas id="chartJurosMensal"></canvas></div>
-        </div>
-        <div class="card">
-          <div class="card-header"><span class="card-title">🏆 Ranking de Eficiência por Banco (Período)</span></div>
-          <div class="table-wrap" style="max-height:230px;overflow-y:auto;">
-            <table id="tbl-ranking-bancos">
-              <thead><tr><th>Instituição</th><th>Saldo Base</th><th>Lucro</th><th>DY (%)</th></tr></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
       <div class="card">
         <div class="card-header"><span class="card-title">Detalhamento dos Rendimentos Lançados</span></div>
         <div class="table-wrap">
@@ -653,6 +657,7 @@
       </div>
     </section>
 
+    <!-- 5. METAS -->
     <section id="sec-metas" class="section">
       <div class="card" style="margin-bottom:20px;">
         <div class="card-header"><span class="card-title">🎯 Criar Nova Meta ou Sonho</span></div>
@@ -680,9 +685,43 @@
       <div class="grid-2" id="grid-metas-cards"></div>
     </section>
 
-    <section id="sec-simulador" class="section">
+    <!-- 6. ANÁLISES (TERMÔMETRO + BOLA DE NEVE + RANKING + SIMULADOR) -->
+    <section id="sec-analises" class="section">
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <span class="card-title">🗽 Termômetro de Liberdade Financeira (Cobertura do Custo de Vida)</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:12px;color:var(--text-muted);">Custo Mensal (R$):</span>
+            <input id="custo-vida-input" type="number" step="100" value="2500" onchange="salvarCustoVida()" style="width:110px;padding:6px 10px;font-size:13px;font-weight:700;">
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+          <span style="font-size:13px;color:var(--text-muted);" id="liberdade-texto">Os juros cobrem <b>0%</b> do custo de vida.</span>
+          <span style="font-size:16px;font-weight:800;color:var(--green);" id="liberdade-pct">0%</span>
+        </div>
+        <div style="height:12px;background:var(--bg);border-radius:999px;overflow:hidden;">
+          <div id="liberdade-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#10b981,#38bdf8);transition:width 0.4s;"></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-header"><span class="card-title">❄️ Bola de Neve dos Juros (Mês a Mês)</span></div>
+          <div class="chart-box" style="height:230px;"><canvas id="chartJurosMensal"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">🏆 Ranking de Eficiência por Banco</span></div>
+          <div class="table-wrap" style="max-height:230px;overflow-y:auto;">
+            <table id="tbl-ranking-bancos">
+              <thead><tr><th>Instituição</th><th>Saldo Base</th><th>Lucro</th><th>DY (%)</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
-        <div class="card-header"><span class="card-title">Simulador de Independência Financeira</span></div>
+        <div class="card-header"><span class="card-title">⚖️ Simulador de Independência Financeira</span></div>
         <div class="form-row" style="margin-bottom:20px;">
           <div class="form-group"><label>Aporte Mensal (R$)</label><input id="sim-aporte" type="number" value="2500"></div>
           <div class="form-group"><label>Taxa Anual (%)</label><input id="sim-taxa" type="number" value="11" step="0.5"></div>
@@ -693,7 +732,7 @@
       </div>
     </section>
   </main>
-
+  <!-- MODAL RETROSPECTIVA -->
   <div id="modal-retro" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;align-items:center;justify-content:center;padding:16px;">
     <div class="card" style="width:100%;max-width:760px;max-height:90vh;overflow-y:auto;border:1px solid var(--primary);position:relative;">
       <div class="card-header">
@@ -723,6 +762,7 @@
     </div>
   </div>
 
+  <!-- MODAL INFORME IR -->
   <div id="modal-ir" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;align-items:center;justify-content:center;padding:16px;">
     <div class="card" style="width:100%;max-width:760px;max-height:90vh;overflow-y:auto;border:1px solid var(--accent);position:relative;">
       <div class="card-header">
@@ -764,7 +804,7 @@
 
   <div class="toast" id="toast"></div>
   <script>
-        const API_URL = "https://script.google.com/macros/s/AKfycbxvMyffyD33Jrr6fwo61KgDNjimv_VZXoZsgtPcInUkmqCzMAaGe4kVOk4M6FN8vlAfIg/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbxvMyffyD33Jrr6fwo61KgDNjimv_VZXoZsgtPcInUkmqCzMAaGe4kVOk4M6FN8vlAfIg/exec";
     const OFFLINE_QUEUE_KEY = "willyane_offline_queue_v1";
     const CACHE_DATA_KEY = "willyane_cached_data_v1";
 
@@ -775,9 +815,13 @@
     let isSubmitting = false;
     let periodoMeses = 24;
     let modoRetro = "total";
+    let kpiPatMesSel = "ATUAL";
     let visaoMesSel = "ATUAL";
     let filtroLucroPeriodo = "MES_ATUAL";
     let deferredPrompt = null;
+    let dragStartIdx = null;
+    let dragEndIdx = null;
+    let isDraggingEvol = false;
 
     const fmtBRL = (v) => "R$ " + Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const fmtPct = (v) => (Number(v || 0) * 100).toFixed(1).replace(".", ",") + "%";
@@ -868,7 +912,7 @@
           const fila = getFilaOffline();
           fila.push(payload);
           setFilaOffline(fila);
-          showToast("🟠 Sem internet: salvo na fila offline! Enviaremos assim que voltar.");
+          showToast("🟠 Sem internet: salvo na fila offline!");
           return DATA;
         }
         throw err;
@@ -880,7 +924,8 @@
       document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
       document.getElementById("sec-" + id).classList.add("active");
       btn.classList.add("active");
-      document.getElementById("header-title").textContent = btn.textContent.replace(/^[^\s]+\s/, "");
+      const lbl = btn.querySelector(".nav-lbl");
+      document.getElementById("header-title").textContent = lbl ? lbl.textContent : btn.textContent.replace(/^[^\s]+\s/, "");
     }
 
     function toggleTheme() {
@@ -914,10 +959,14 @@
 
     function setPeriodoChart(meses, btn) {
       periodoMeses = meses;
-      document.querySelectorAll("#sec-visao .chip").forEach(c => {
-        if (c.id !== "btn-visao-mes-atual") c.classList.remove("active");
+      document.querySelectorAll("#sec-visao .chip-group .chip").forEach(c => {
+        if (c.id !== "btn-visao-mes-atual" && c.id !== "btn-kpi-pat-atual") c.classList.remove("active");
       });
       btn.classList.add("active");
+      dragStartIdx = null;
+      dragEndIdx = null;
+      const banner = document.getElementById("evol-drag-banner");
+      if (banner) banner.style.display = "none";
       renderCharts();
     }
 
@@ -960,10 +1009,11 @@
       const zeradas = (DATA.contas || []).filter(c => c.saldo === 0);
 
       const statusEl = document.getElementById("checklist-fechamento-status");
+      const mesRefCheck = DATA.kpis.mesRefPainel || DATA.kpis.mesVigente;
       if (statusEl) {
         statusEl.innerHTML = pendentes.length === 0
-          ? '<span style="color:var(--green);">✅ Todas as ' + ativas.length + ' contas ativas já foram fechadas em ' + DATA.kpis.mesVigente + '!</span>'
-          : '<span style="color:#fbbf24;">⏳ ' + pendentes.length + ' pendente(s)</span> • <span style="color:var(--green);">✅ ' + fechadas.length + ' fechada(s)</span> em ' + DATA.kpis.mesVigente;
+          ? '<span style="color:var(--green);">✅ Todas as ' + ativas.length + ' contas ativas já foram fechadas em ' + mesRefCheck + '!</span>'
+          : '<span style="color:#fbbf24;">⏳ ' + pendentes.length + ' pendente(s)</span> • <span style="color:var(--green);">✅ ' + fechadas.length + ' fechada(s)</span> em ' + mesRefCheck;
       }
 
       const ordenadasSelect = [...pendentes, ...fechadas, ...zeradas];
@@ -1014,7 +1064,7 @@
 
     function renderTudoAtualizado() {
       popularSelectContas();
-      popularSeletorMesVisao();
+      popularSeletoresMesVisao();
       renderAll();
       preencherSaldoAtual();
       popularFiltroMesLucro();
@@ -1043,12 +1093,65 @@
       }
     }
 
-    function popularSeletorMesVisao() {
-      const sel = document.getElementById("visao-mes-anterior-sel");
-      if (!sel || !DATA) return;
+    function popularSeletoresMesVisao() {
+      if (!DATA) return;
       const hist = DATA.historicoContas || [];
-      sel.innerHTML = '<option value="ATUAL">Anteriores ▾</option>' +
+      const opts = '<option value="ATUAL">Anteriores ▾</option>' +
         hist.slice(1).map(h => '<option value="' + h.mesRef + '">' + h.mesRef + '</option>').join("");
+
+      const selDonut = document.getElementById("visao-mes-anterior-sel");
+      if (selDonut) selDonut.innerHTML = opts;
+
+      const selKpi = document.getElementById("kpi-pat-mes-sel");
+      if (selKpi) selKpi.innerHTML = opts;
+    }
+
+    function selecionarKpiPatMes(val) {
+      kpiPatMesSel = val || "ATUAL";
+      const btnAtual = document.getElementById("btn-kpi-pat-atual");
+      const selAnt = document.getElementById("kpi-pat-mes-sel");
+      if (kpiPatMesSel === "ATUAL") {
+        if (btnAtual) btnAtual.classList.add("active");
+        if (selAnt) selAnt.value = "ATUAL";
+      } else {
+        if (btnAtual) btnAtual.classList.remove("active");
+      }
+      renderKpiPatrimonioCard();
+    }
+
+    function renderKpiPatrimonioCard() {
+      if (!DATA) return;
+      const { kpis } = DATA;
+      if (kpiPatMesSel === "ATUAL") {
+        document.getElementById("kpi-patrimonio").textContent = fmtBRL(kpis.patrimonioAtual);
+        const sinalMes = kpis.evolucaoMesAtual >= 0 ? "+" : "";
+        const pctTotalTxt = ((kpis.pctCrescimentoMes || 0) * 100).toFixed(2).replace(".", ",") + "%";
+        const pctJurosVal = kpis.pctRendimentoPuro > 0 ? kpis.pctRendimentoPuro : (kpis.pctRendimentoRef || 0);
+        const pctJurosTxt = (pctJurosVal * 100).toFixed(2).replace(".", ",") + "%";
+        const refJurosLbl = (kpis.mesRefPainel && kpis.mesRefPainel !== kpis.mesVigente) ? " (" + kpis.mesRefPainel + ")" : "";
+        document.getElementById("kpi-evol-mes").innerHTML =
+          "Mês: " + sinalMes + fmtBRL(kpis.evolucaoMesAtual) +
+          ' <span style="opacity:0.85;">(' + pctTotalTxt + ')</span>' +
+          '<div style="margin-top:4px;font-size:11px;color:var(--blue);">📈 Só juros' + refJurosLbl + ': <b>' + pctJurosTxt + ' a.m.</b></div>';
+        return;
+      }
+
+      const hist = DATA.historicoContas || [];
+      const idx = hist.findIndex(h => h.mesRef === kpiPatMesSel);
+      if (idx === -1) return;
+      const snap = hist[idx];
+      const baseAnt = idx + 1 < hist.length ? hist[idx + 1].patrimonio : snap.patrimonio;
+      const pctMes = baseAnt > 0 ? (snap.evolucao / baseAnt) * 100 : 0;
+      const sinal = snap.evolucao >= 0 ? "+" : "";
+
+      const rendMes = (DATA.rendimentos || []).filter(r => r.mesRef === snap.mesRef).reduce((acc, r) => acc + r.valor, 0);
+      const pctJuros = baseAnt > 0 ? (rendMes / baseAnt) * 100 : 0;
+
+      document.getElementById("kpi-patrimonio").textContent = fmtBRL(snap.patrimonio);
+      document.getElementById("kpi-evol-mes").innerHTML =
+        "📅 " + snap.mesRef + ": " + sinal + fmtBRL(snap.evolucao) +
+        ' <span style="opacity:0.85;">(' + pctMes.toFixed(2).replace(".", ",") + '%)</span>' +
+        '<div style="margin-top:4px;font-size:11px;color:var(--blue);">📈 Só juros: <b>' + pctJuros.toFixed(2).replace(".", ",") + '% a.m.</b></div>';
     }
 
     function selecionarMesVisao(val) {
@@ -1076,6 +1179,7 @@
       const sel = document.getElementById("lucro-mes-filtro");
       if (!sel || !DATA) return;
       const mesesSet = new Set();
+      if (DATA.kpis && DATA.kpis.mesRefPainel) mesesSet.add(DATA.kpis.mesRefPainel);
       if (DATA.kpis && DATA.kpis.mesVigente) mesesSet.add(DATA.kpis.mesVigente);
       (DATA.rendimentos || []).forEach(r => mesesSet.add(r.mesRef));
       (DATA.quinzenas || []).forEach(q => { if (q.mesRef) mesesSet.add(q.mesRef); });
@@ -1114,6 +1218,18 @@
       document.getElementById("liberdade-bar").style.width = pct + "%";
       document.getElementById("liberdade-texto").innerHTML = "Os juros no período (<b class='val-sensitive'>" + fmtBRL(totalRendPeriodo) + "</b>) cobrem <b>" + pctReal.toFixed(1).replace(".", ",") + "%</b> do custo de vida.";
     }
+    function limparObsAutomatica(obs) {
+      const s = String(obs || "").trim();
+      const auto = [
+        "Lucro colhido no fechamento",
+        "Rendimento acumulado na conta",
+        "Encerramento / Saque total",
+        "Lucro sacado + valorização na conta"
+      ];
+      if (!s || auto.some(a => a.toLowerCase() === s.toLowerCase())) return "";
+      return s;
+    }
+
     function renderLucrosView() {
       if (!DATA) return;
       const mesVigente = DATA.kpis.mesRefPainel || DATA.kpis.mesVigente;
@@ -1135,13 +1251,15 @@
       const pctSal = totalSal > 0 ? (totalRend / totalSal) * 100 : 0;
       document.getElementById("lucro-kpi-sal").textContent = fmtBRL(totalSal);
       document.getElementById("lucro-kpi-rend").textContent = fmtBRL(totalRend);
-           const evolPatPeriodo = (filtroLucroPeriodo === "MES_ATUAL")
+
+      const evolPatPeriodo = (filtroLucroPeriodo === "MES_ATUAL")
         ? (DATA.kpis.evolucaoMesAtual || 0)
         : (DATA.evolucaoPatrimonio || []).filter(e => mesesAlvo.has(e.mesRef)).reduce((acc, e) => acc + (e.evolucao || 0), 0);
       const sinalEvolPat = evolPatPeriodo >= 0 ? "+" : "";
       document.getElementById("lucro-kpi-total").textContent = sinalEvolPat + fmtBRL(evolPatPeriodo);
       const elGerado = document.getElementById("lucro-kpi-gerado");
       if (elGerado) elGerado.textContent = "Gerado (Sal + Juros): " + fmtBRL(totalGeral);
+
       document.getElementById("lucro-kpi-pct").textContent = pctSal.toFixed(0) + "%";
       document.getElementById("bar-sal").style.width = (totalGeral > 0 ? (totalSal / totalGeral) * 100 : 50) + "%";
       document.getElementById("bar-rend").style.width = (totalGeral > 0 ? (totalRend / totalGeral) * 100 : 50) + "%";
@@ -1196,7 +1314,8 @@
       document.querySelector("#tbl-lucros tbody").innerHTML = listaRend.map(r => {
         const cInfo = (DATA.contas || []).find(c => c.nome.toUpperCase() === r.conta.toUpperCase());
         const saldoAt = cInfo ? fmtBRL(cInfo.saldo) : "—";
-        return '<tr><td><b>' + r.mesRef + '</b></td><td>' + r.conta + '</td><td class="val-sensitive">' + saldoAt + '</td><td class="val-sensitive"><span class="badge badge-green">+' + fmtBRL(r.valor) + '</span></td><td>' + r.data + '</td><td style="color:var(--text-muted)">' + r.obs + '</td><td><button class="btn btn-sm" onclick="excluirRegistro(\'RENDIMENTOS_CONTAS\', ' + r.rowNum + ')">🗑️</button></td></tr>';
+        const obsLimpa = limparObsAutomatica(r.obs);
+        return '<tr><td><b>' + r.mesRef + '</b></td><td>' + r.conta + '</td><td class="val-sensitive">' + saldoAt + '</td><td class="val-sensitive"><span class="badge badge-green">+' + fmtBRL(r.valor) + '</span></td><td>' + r.data + '</td><td style="color:var(--text-muted)">' + (obsLimpa || '<span style="opacity:0.4;">—</span>') + '</td><td><button class="btn btn-sm" onclick="excluirRegistro(\'RENDIMENTOS_CONTAS\', ' + r.rowNum + ')">🗑️</button></td></tr>';
       }).join("");
     }
 
@@ -1229,14 +1348,29 @@
       const ordenadas = getContasOrdenadasAgrupadas(DATA.contas || []);
       const lista = mostrarZeradas ? ordenadas : ordenadas.filter(c => c.saldo > 0);
 
+      const contagemPorGrupo = {};
+      lista.forEach(c => {
+        if (c.saldo > 0) {
+          const g = c.grupo || "OUTROS";
+          contagemPorGrupo[g] = (contagemPorGrupo[g] || 0) + 1;
+        }
+      });
+
       let ultimoGrupo = "";
       const linhasHTML = [];
 
       lista.forEach(c => {
-        const grupoAtual = c.saldo === 0 ? "ENCERRADAS / ZERADAS" : (c.grupo || "OUTROS");
-        if (grupoAtual !== ultimoGrupo) {
+        const isZerada = c.saldo === 0;
+        const grupoAtual = isZerada ? "ENCERRADAS / ZERADAS" : (c.grupo || "OUTROS");
+        const deveMostrarHeaderGrupo = isZerada
+          ? (ultimoGrupo !== grupoAtual)
+          : ((contagemPorGrupo[grupoAtual] || 0) >= 2 && ultimoGrupo !== grupoAtual);
+
+        if (deveMostrarHeaderGrupo) {
           ultimoGrupo = grupoAtual;
           linhasHTML.push('<tr class="row-group-head"><td colspan="6">🏦 ' + grupoAtual + '</td></tr>');
+        } else if (!isZerada && (contagemPorGrupo[grupoAtual] || 0) < 2) {
+          ultimoGrupo = "";
         }
 
         let vsBadge = '<span style="color:var(--text-muted)">—</span>';
@@ -1252,7 +1386,7 @@
           ? '<span class="badge badge-green"><b>' + (c.dyMes * 100).toFixed(2).replace(".", ",") + '%</b></span>'
           : '<span style="color:var(--text-muted)">—</span>';
 
-        const statusIcon = c.saldo === 0 ? "⚪" : (c.fechadaNoMes ? "✅" : "⏳");
+        const statusIcon = isZerada ? "⚪" : (c.fechadaNoMes ? "✅" : "⏳");
         const taxaTag = c.taxa ? ' <span class="badge badge-blue" style="margin-left:6px;">' + c.taxa + '</span>' : '';
 
         linhasHTML.push(
@@ -1269,6 +1403,96 @@
 
       document.querySelector("#tbl-contas tbody").innerHTML = linhasHTML.join("");
     }
+    function atualizarBannerDragEvol(evolFiltrada) {
+      const banner = document.getElementById("evol-drag-banner");
+      if (!banner) return;
+      if (dragStartIdx === null || dragEndIdx === null || dragStartIdx === dragEndIdx || !evolFiltrada[dragStartIdx] || !evolFiltrada[dragEndIdx]) {
+        banner.style.display = "none";
+        return;
+      }
+      const i1 = Math.min(dragStartIdx, dragEndIdx);
+      const i2 = Math.max(dragStartIdx, dragEndIdx);
+      const p1 = evolFiltrada[i1];
+      const p2 = evolFiltrada[i2];
+      const diff = p2.total - p1.total;
+      const pct = p1.total > 0 ? (diff / p1.total) * 100 : 0;
+      const sinal = diff >= 0 ? "+" : "";
+      const cor = diff >= 0 ? "var(--green)" : "var(--red)";
+      banner.style.display = "block";
+      banner.innerHTML = "📍 <b>" + p1.mesRef + " → " + p2.mesRef + ":</b> <span class='val-sensitive' style='color:" + cor + ";font-weight:800;'>" + sinal + fmtBRL(diff) + " (" + sinal + pct.toFixed(1).replace(".", ",") + "%)</span>";
+    }
+
+    function setupDragEvolucao(canvas, evolFiltrada) {
+      if (canvas._dragBound) return;
+      canvas._dragBound = true;
+
+      const getIdxFromEvent = (evt) => {
+        if (!charts.evol) return null;
+        const rect = canvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const x = clientX - rect.left;
+        const xScale = charts.evol.scales.x;
+        if (!xScale) return null;
+        const idx = xScale.getValueForPixel(x);
+        return Math.max(0, Math.min((charts.evol.data.labels.length || 1) - 1, Math.round(idx)));
+      };
+
+      const startDrag = (e) => {
+        const idx = getIdxFromEvent(e);
+        if (idx === null) return;
+        isDraggingEvol = true;
+        dragStartIdx = idx;
+        dragEndIdx = idx;
+      };
+
+      const moveDrag = (e) => {
+        if (!isDraggingEvol) return;
+        const idx = getIdxFromEvent(e);
+        if (idx === null || idx === dragEndIdx) return;
+        dragEndIdx = idx;
+        const atual = periodoMeses > 0 ? DATA.evolucaoPatrimonio.slice(-periodoMeses) : DATA.evolucaoPatrimonio;
+        atualizarBannerDragEvol(atual);
+        if (charts.evol) charts.evol.update("none");
+      };
+
+      const endDrag = () => {
+        if (!isDraggingEvol) return;
+        isDraggingEvol = false;
+        const atual = periodoMeses > 0 ? DATA.evolucaoPatrimonio.slice(-periodoMeses) : DATA.evolucaoPatrimonio;
+        atualizarBannerDragEvol(atual);
+      };
+
+      canvas.addEventListener("mousedown", startDrag);
+      window.addEventListener("mousemove", moveDrag);
+      window.addEventListener("mouseup", endDrag);
+      canvas.addEventListener("touchstart", startDrag, { passive: true });
+      canvas.addEventListener("touchmove", moveDrag, { passive: true });
+      canvas.addEventListener("touchend", endDrag);
+    }
+
+    const dragHighlightPlugin = {
+      id: "dragHighlightPlugin",
+      beforeDatasetsDraw(chart) {
+        if (chart.canvas.id !== "chartEvolucao" || dragStartIdx === null || dragEndIdx === null || dragStartIdx === dragEndIdx) return;
+        const { ctx, chartArea, scales } = chart;
+        if (!scales.x || !chartArea) return;
+        const i1 = Math.min(dragStartIdx, dragEndIdx);
+        const i2 = Math.max(dragStartIdx, dragEndIdx);
+        const x1 = scales.x.getPixelForValue(i1);
+        const x2 = scales.x.getPixelForValue(i2);
+        ctx.save();
+        ctx.fillStyle = "rgba(236, 72, 153, 0.14)";
+        ctx.fillRect(x1, chartArea.top, x2 - x1, chartArea.bottom - chartArea.top);
+        ctx.strokeStyle = "rgba(236, 72, 153, 0.65)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x1, chartArea.top); ctx.lineTo(x1, chartArea.bottom);
+        ctx.moveTo(x2, chartArea.top); ctx.lineTo(x2, chartArea.bottom);
+        ctx.stroke();
+        ctx.restore();
+      }
+    };
+
     function renderCharts() {
       if (!DATA || typeof Chart === "undefined") return;
       const isLight = document.documentElement.getAttribute("data-theme") === "light";
@@ -1300,11 +1524,14 @@
         ticks: { color: textColor, callback: v => isPrivado() ? "••••" : "R$ " + Number(v).toLocaleString("pt-BR") }
       };
 
-      charts.evol = new Chart(document.getElementById("chartEvolucao"), {
+      const canvasEvol = document.getElementById("chartEvolucao");
+      charts.evol = new Chart(canvasEvol, {
         type: "line",
         data: { labels: evolFiltrada.map(e => e.mes), datasets: [{ label: "Patrimônio", data: evolFiltrada.map(e => e.total), borderColor: "#ec4899", backgroundColor: "rgba(236,72,153,0.14)", borderWidth: 2.5, pointRadius: 3, fill: true, tension: 0.35 }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: maskTooltip }, scales: { x: { grid: { display: false }, ticks: { color: textColor } }, y: yAxisConfig } }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: maskTooltip }, scales: { x: { grid: { display: false }, ticks: { color: textColor } }, y: yAxisConfig } },
+        plugins: [dragHighlightPlugin]
       });
+      setupDragEvolucao(canvasEvol, evolFiltrada);
 
       charts.contas = new Chart(document.getElementById("chartContas"), {
         type: "doughnut",
@@ -1347,18 +1574,10 @@
     function renderAll() {
       if (!DATA) return;
       const { kpis, quinzenas, evolucaoPatrimonio } = DATA;
-    document.getElementById("sub-mes").textContent = kpis.rotuloPosicao || ("Mês vigente: " + kpis.mesVigente);
+      const mesRefLimpo = kpis.mesRefPainel || kpis.mesVigente;
+      document.getElementById("sub-mes").textContent = "📅 Fechamento de Referência: " + mesRefLimpo;
 
-    document.getElementById("kpi-patrimonio").textContent = fmtBRL(kpis.patrimonioAtual);
-    const sinalMes = kpis.evolucaoMesAtual >= 0 ? "+" : "";
-    const pctTotalTxt = ((kpis.pctCrescimentoMes || 0) * 100).toFixed(2).replace(".", ",") + "%";
-    const pctJurosVal = kpis.pctRendimentoPuro > 0 ? kpis.pctRendimentoPuro : (kpis.pctRendimentoRef || 0);
-    const pctJurosTxt = (pctJurosVal * 100).toFixed(2).replace(".", ",") + "%";
-    const refJurosLbl = (kpis.mesRefPainel && kpis.mesRefPainel !== kpis.mesVigente) ? " (" + kpis.mesRefPainel + ")" : "";
-    document.getElementById("kpi-evol-mes").innerHTML =
-      "Mês: " + sinalMes + fmtBRL(kpis.evolucaoMesAtual) +
-      ' <span style="opacity:0.85;">(' + pctTotalTxt + ')</span>' +
-      '<div style="margin-top:4px;font-size:11px;color:var(--blue);">📈 Só juros' + refJurosLbl + ': <b>' + pctJurosTxt + ' a.m.</b></div>';
+      renderKpiPatrimonioCard();
 
       const pat = kpis.patrimonioAtual || 0;
       const metaAlvo = (Math.floor(pat / 50000) + 1) * 50000;
@@ -1437,7 +1656,7 @@
       (DATA.contas || []).forEach(c => {
         if (c.saldo > 0 && c.pct >= 0.35) alertas.push({ cor: "var(--red)", bg: "var(--red-bg)", texto: "⚠️ Concentração alta: <b>" + c.nome + "</b> representa <b>" + fmtPct(c.pct) + "</b> do patrimônio (" + fmtBRL(c.saldo) + ")." });
       });
-      const tetos = { "99 WILL": 10000, "99 VERA": 10000, "COFRINHO (MP)": 10000, "PICPAY": 10000, "COFRINHO VIRADA (MP)": 5000, "NUBANK": 5000 };
+      const tetos = { "99 WILL - COFRINHO": 5000, "99 VERA - COFRINHO": 5000, "COFRINHO (MP)": 10000, "PICPAY": 10000, "COFRINHO VIRADA (MP)": 5000, "NUBANK": 5000 };
       const atingidas = [];
       (DATA.contas || []).forEach(c => {
         const t = tetos[c.nome.toUpperCase()];
@@ -1682,7 +1901,7 @@
       const salMes = (DATA.quinzenas || []).filter(q => q.mesRef === mesRefResumo).reduce((acc, q) => acc + (q.valor || 0), 0);
 
       const msg = [
-        "📊 *FECHAMENTO PATRIMONIAL — " + k.mesVigente.toUpperCase() + "*",
+        "📊 *FECHAMENTO PATRIMONIAL — " + mesRefResumo.toUpperCase() + "*",
         "",
         "💰 *Patrimônio Total:* " + fmtBRL(pat),
         "📈 *Evolução no Mês:* " + sinal + fmtBRL(k.evolucaoMesAtual) + " (" + pctMes + "%)",
@@ -1697,7 +1916,7 @@
     }
 
     function simularFuturo() {
-      const p0 = DATA ? DATA.kpis.patrimonioAtual : 161433;
+      const p0 = DATA ? DATA.kpis.patrimonioAtual : 164464;
       const aporte = Number(document.getElementById("sim-aporte").value || 0);
       const taxaMes = Math.pow(1 + (Number(document.getElementById("sim-taxa").value || 10) / 100), 1 / 12) - 1;
       const meses = Number(document.getElementById("sim-anos").value || 5) * 12;
