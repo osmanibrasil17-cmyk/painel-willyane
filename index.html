@@ -391,7 +391,10 @@
         <div class="card-header">
           <span class="card-title">🚀 Raio-X da Jornada: Patrimônio Total vs. Renda do Trabalho (Acumulado)</span>
         </div>
-        <div class="chart-box" style="height:240px;"><canvas id="chartJornada"></canvas></div>
+                <div class="chart-box" style="height:240px;touch-action:pan-y;user-select:none;">
+          <div id="gf-banner-jornada" class="gf-range-banner val-sensitive"></div>
+          <canvas id="chartJornada"></canvas>
+        </div>
       </div>
     </section>
 
@@ -568,7 +571,10 @@
 
       <div class="card" style="margin-bottom:20px;">
         <div class="card-header"><span class="card-title">Histórico Mensal Consolidado</span></div>
-        <div class="chart-box"><canvas id="chartSalarios"></canvas></div>
+                <div class="chart-box" style="touch-action:pan-y;user-select:none;">
+          <div id="gf-banner-salarios" class="gf-range-banner val-sensitive"></div>
+          <canvas id="chartSalarios"></canvas>
+        </div>
       </div>
 
       <div class="grid-2">
@@ -1342,6 +1348,8 @@
         const textColor = isLight ? "#64748b" : "#94a3b8";
         const gridColor = isLight ? "rgba(15,23,42,0.06)" : "rgba(255,255,255,0.06)";
         chartJurosInstance = new Chart(document.getElementById("chartJurosMensal"), {
+                  charts.juros = chartJurosInstance;
+        setupDragUniversal(document.getElementById("chartJurosMensal"), () => charts.juros);
           type: "bar",
           data: { labels: serieJuros.map(s => s.mes), datasets: [{ label: "Juros Colhidos", data: serieJuros.map(s => s.total), backgroundColor: "#10b981", borderRadius: 6 }] },
           options: {
@@ -1444,63 +1452,112 @@
 
       document.querySelector("#tbl-contas tbody").innerHTML = linhasHTML.join("");
     }
-    function atualizarBannerDragEvol(evolFiltrada) {
-      const banner = document.getElementById("evol-drag-banner");
-      if (!banner) return;
-      if (dragStartIdx === null || dragEndIdx === null || dragStartIdx === dragEndIdx || !evolFiltrada[dragStartIdx] || !evolFiltrada[dragEndIdx]) {
+    const dragStates = {};
+
+    function limparDragGrafico(canvasId, chartObj) {
+      delete dragStates[canvasId];
+      const mapBanner = {
+        chartEvolucao: "gf-range-banner",
+        chartJornada: "gf-banner-jornada",
+        chartSalarios: "gf-banner-salarios",
+        chartJurosMensal: "gf-banner-juros"
+      };
+      const b = document.getElementById(mapBanner[canvasId]);
+      if (b) b.style.display = "none";
+      if (chartObj) chartObj.update("none");
+    }
+
+    function atualizarBannerDragUniversal(canvasId, chartObj) {
+      const st = dragStates[canvasId];
+      const mapBanner = {
+        chartEvolucao: "gf-range-banner",
+        chartJornada: "gf-banner-jornada",
+        chartSalarios: "gf-banner-salarios",
+        chartJurosMensal: "gf-banner-juros"
+      };
+      const banner = document.getElementById(mapBanner[canvasId]);
+      if (!banner || !chartObj) return;
+      if (!st || st.startIdx === null || st.endIdx === null || st.startIdx === st.endIdx) {
         banner.style.display = "none";
         return;
       }
-      const i1 = Math.min(dragStartIdx, dragEndIdx);
-      const i2 = Math.max(dragStartIdx, dragEndIdx);
-      const p1 = evolFiltrada[i1];
-      const p2 = evolFiltrada[i2];
-      const diff = p2.total - p1.total;
-      const pct = p1.total > 0 ? (diff / p1.total) * 100 : 0;
-      const sinal = diff >= 0 ? "+" : "";
-      const cor = diff >= 0 ? "var(--green)" : "var(--red)";
-      banner.style.display = "block";
-      banner.innerHTML = "📍 <b>" + p1.mesRef + " → " + p2.mesRef + ":</b> <span class='val-sensitive' style='color:" + cor + ";font-weight:800;'>" + sinal + fmtBRL(diff) + " (" + sinal + pct.toFixed(1).replace(".", ",") + "%)</span>";
+      const i1 = Math.min(st.startIdx, st.endIdx);
+      const i2 = Math.max(st.startIdx, st.endIdx);
+      const labels = chartObj.data.labels || new Array();
+      const l1 = labels[i1] || "";
+      const l2 = labels[i2] || "";
+
+      if (canvasId === "chartEvolucao" || canvasId === "chartJornada") {
+        const vals = chartObj.data.datasets[0].data || new Array();
+        const v1 = Number(vals[i1] || 0);
+        const v2 = Number(vals[i2] || 0);
+        const diff = v2 - v1;
+        const pct = v1 > 0 ? (diff / v1) * 100 : 0;
+        const sinal = diff >= 0 ? "+" : "";
+        const cor = diff >= 0 ? "var(--green)" : "var(--red)";
+        banner.style.display = "inline-flex";
+        banner.style.alignItems = "center";
+        banner.style.gap = "8px";
+        banner.style.pointerEvents = "auto";
+        banner.innerHTML =
+          "<span>📍 <b>" + l1 + " → " + l2 + ":</b> <span style='color:" + cor + ";font-weight:800;'>" + sinal + fmtBRL(diff) + " (" + sinal + pct.toFixed(1).replace(".", ",") + "%)</span></span>" +
+          "<span onclick=\"limparDragGrafico('" + canvasId + "', charts['" + (canvasId === "chartEvolucao" ? "evol" : "jornada") + "'])\" style='cursor:pointer;opacity:0.7;font-size:11px;'>✖</span>";
+      } else {
+        let soma = 0;
+        for (let k = i1; k <= i2; k++) {
+          chartObj.data.datasets.forEach(ds => { soma += Number((ds.data || new Array())[k] || 0); });
+        }
+        const qtd = (i2 - i1) + 1;
+        const media = qtd > 0 ? soma / qtd : 0;
+        const keyRef = canvasId === "chartSalarios" ? "sal" : "juros";
+        banner.style.display = "inline-flex";
+        banner.style.alignItems = "center";
+        banner.style.gap = "8px";
+        banner.style.pointerEvents = "auto";
+        banner.innerHTML =
+          "<span>📍 <b>" + l1 + " → " + l2 + " (" + qtd + "m):</b> <span style='color:var(--green);font-weight:800;'>" + fmtBRL(soma) + "</span> • Média " + fmtBRL(media) + "/mês</span>" +
+          "<span onclick=\"limparDragGrafico('" + canvasId + "', charts['" + keyRef + "'])\" style='cursor:pointer;opacity:0.7;font-size:11px;'>✖</span>";
+      }
     }
 
-    function setupDragEvolucao(canvas, evolFiltrada) {
-      if (canvas._dragBound) return;
+    function setupDragUniversal(canvas, getChartFn) {
+      if (!canvas || canvas._dragBound) return;
       canvas._dragBound = true;
+      const cid = canvas.id;
 
       const getIdxFromEvent = (evt) => {
-        if (!charts.evol) return null;
+        const ch = getChartFn();
+        if (!ch || !ch.scales || !ch.scales.x) return null;
         const rect = canvas.getBoundingClientRect();
         const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
         const x = clientX - rect.left;
-        const xScale = charts.evol.scales.x;
-        if (!xScale) return null;
-        const idx = xScale.getValueForPixel(x);
-        return Math.max(0, Math.min((charts.evol.data.labels.length || 1) - 1, Math.round(idx)));
+        const idx = ch.scales.x.getValueForPixel(x);
+        const total = (ch.data.labels || new Array()).length;
+        return Math.max(0, Math.min(Math.max(0, total - 1), Math.round(idx)));
       };
 
       const startDrag = (e) => {
         const idx = getIdxFromEvent(e);
         if (idx === null) return;
-        isDraggingEvol = true;
-        dragStartIdx = idx;
-        dragEndIdx = idx;
+        dragStates[cid] = { dragging: true, startIdx: idx, endIdx: idx };
       };
 
       const moveDrag = (e) => {
-        if (!isDraggingEvol) return;
+        const st = dragStates[cid];
+        if (!st || !st.dragging) return;
         const idx = getIdxFromEvent(e);
-        if (idx === null || idx === dragEndIdx) return;
-        dragEndIdx = idx;
-        const atual = periodoMeses > 0 ? DATA.evolucaoPatrimonio.slice(-periodoMeses) : DATA.evolucaoPatrimonio;
-        atualizarBannerDragEvol(atual);
-        if (charts.evol) charts.evol.update("none");
+        if (idx === null || idx === st.endIdx) return;
+        st.endIdx = idx;
+        const ch = getChartFn();
+        atualizarBannerDragUniversal(cid, ch);
+        if (ch) ch.update("none");
       };
 
       const endDrag = () => {
-        if (!isDraggingEvol) return;
-        isDraggingEvol = false;
-        const atual = periodoMeses > 0 ? DATA.evolucaoPatrimonio.slice(-periodoMeses) : DATA.evolucaoPatrimonio;
-        atualizarBannerDragEvol(atual);
+        const st = dragStates[cid];
+        if (!st || !st.dragging) return;
+        st.dragging = false;
+        atualizarBannerDragUniversal(cid, getChartFn());
       };
 
       canvas.addEventListener("mousedown", startDrag);
@@ -1514,11 +1571,14 @@
     const dragHighlightPlugin = {
       id: "dragHighlightPlugin",
       beforeDatasetsDraw(chart) {
-        if (chart.canvas.id !== "chartEvolucao" || dragStartIdx === null || dragEndIdx === null || dragStartIdx === dragEndIdx) return;
-        const { ctx, chartArea, scales } = chart;
+        const st = dragStates[chart.canvas.id];
+        if (!st || st.startIdx === null || st.endIdx === null || st.startIdx === st.endIdx) return;
+        const ctx = chart.ctx;
+        const chartArea = chart.chartArea;
+        const scales = chart.scales;
         if (!scales.x || !chartArea) return;
-        const i1 = Math.min(dragStartIdx, dragEndIdx);
-        const i2 = Math.max(dragStartIdx, dragEndIdx);
+        const i1 = Math.min(st.startIdx, st.endIdx);
+        const i2 = Math.max(st.startIdx, st.endIdx);
         const x1 = scales.x.getPixelForValue(i1);
         const x2 = scales.x.getPixelForValue(i2);
         ctx.save();
@@ -1543,7 +1603,7 @@
 
       let contasDonut = DATA.contas.filter(c => c.saldo > 0);
       if (visaoMesSel !== "ATUAL") {
-        const snap = (DATA.historicoContas || []).find(h => h.mesRef === visaoMesSel);
+        const snap = (DATA.historicoContas || new Array()).find(h => h.mesRef === visaoMesSel);
         if (snap) contasDonut = snap.contas;
       }
 
@@ -1572,15 +1632,23 @@
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: maskTooltip }, scales: { x: { grid: { display: false }, ticks: { color: textColor } }, y: yAxisConfig } },
         plugins: [dragHighlightPlugin]
       });
-      setupDragEvolucao(canvasEvol, evolFiltrada);
+      setupDragUniversal(canvasEvol, () => charts.evol);
 
+      const isSmallScreen = window.innerWidth < 600;
       charts.contas = new Chart(document.getElementById("chartContas"), {
         type: "doughnut",
-        data: { labels: contasDonut.map(c => c.nome), datasets: [{ data: contasDonut.map(c => c.saldo), borderWidth: 0, backgroundColor: ["#ec4899", "#8b5cf6", "#3b82f6", "#10b981", "#f59e0b", "#06b6d4", "#6366f1", "#14b8a6", "#f43f5e"] }] },
-        options: { responsive: true, maintainAspectRatio: false, cutout: "66%", plugins: { legend: { position: "right", labels: { color: textColor, boxWidth: 12, font: { size: 11 } } }, tooltip: maskTooltip } }
+        data: { labels: contasDonut.map(c => c.nome), datasets: [{ data: contasDonut.map(c => c.saldo), borderWidth: 0, backgroundColor: ["#ec4899", "#8b5cf6", "#3b82f6", "#10b981", "#f59e0b", "#06b6d4", "#6366f1", "#14b8a6", "#f43f5e", "#eab308"] }] },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: "64%",
+          plugins: {
+            legend: { position: isSmallScreen ? "bottom" : "right", labels: { color: textColor, boxWidth: 10, padding: 8, font: { size: 10.5 } } },
+            tooltip: maskTooltip
+          }
+        }
       });
 
-      charts.sal = new Chart(document.getElementById("chartSalarios"), {
+      const canvasSal = document.getElementById("chartSalarios");
+      charts.sal = new Chart(canvasSal, {
         type: "bar",
         data: {
           labels: DATA.resumoSalarios.map(s => s.mes),
@@ -1590,15 +1658,18 @@
             { label: "FGTS / Extras", data: DATA.resumoSalarios.map(s => s.fgts), backgroundColor: "#10b981", borderRadius: 4 }
           ]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } }, tooltip: maskTooltip }, scales: { x: { stacked: true, grid: { display: false }, ticks: { color: textColor } }, y: { stacked: true, grid: { color: gridColor }, ticks: yAxisConfig.ticks } } }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } }, tooltip: maskTooltip }, scales: { x: { stacked: true, grid: { display: false }, ticks: { color: textColor } }, y: { stacked: true, grid: { color: gridColor }, ticks: yAxisConfig.ticks } } },
+        plugins: [dragHighlightPlugin]
       });
+      setupDragUniversal(canvasSal, () => charts.sal);
 
-      if (document.getElementById("chartJornada")) {
+      const canvasJor = document.getElementById("chartJornada");
+      if (canvasJor) {
         const salPorMes = {};
-        (DATA.resumoSalarios || []).forEach(s => { salPorMes[s.mes] = s.total || 0; });
+        (DATA.resumoSalarios || new Array()).forEach(s => { salPorMes[s.mes] = s.total || 0; });
         let acumSal = 0;
         const serieSalAcum = evolFiltrada.map(e => { acumSal += (salPorMes[e.mesRef] || 0); return acumSal; });
-        charts.jornada = new Chart(document.getElementById("chartJornada"), {
+        charts.jornada = new Chart(canvasJor, {
           type: "line",
           data: {
             labels: evolFiltrada.map(e => e.mes),
@@ -1607,8 +1678,10 @@
               { label: "Salários Acumulados (No Período)", data: serieSalAcum, borderColor: "#ec4899", borderDash: [5, 5], borderWidth: 2, fill: false, tension: 0.35 }
             ]
           },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } }, tooltip: maskTooltip }, scales: { x: { grid: { display: false }, ticks: { color: textColor } }, y: yAxisConfig } }
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } }, tooltip: maskTooltip }, scales: { x: { grid: { display: false }, ticks: { color: textColor } }, y: yAxisConfig } },
+          plugins: [dragHighlightPlugin]
         });
+        setupDragUniversal(canvasJor, () => charts.jornada);
       }
     }
 
