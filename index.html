@@ -65,7 +65,6 @@
       transition: filter 0.2s ease;
     }
 
-    /* Sidebar Compacta (172px no Desktop) */
     .sidebar {
       width: 172px;
       background: var(--surface);
@@ -164,25 +163,19 @@
     .chip:hover { color: var(--text); border-color: var(--primary); }
     .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* Seletor Histórico Blindado para Tema Escuro e Claro */
     .mx-mes-sel {
       padding: 4px 9px; font-size: 11.5px; font-weight: 600; border-radius: 999px;
       border: 1px solid var(--border); background: var(--bg); color: var(--text);
       cursor: pointer; outline: none;
     }
-    .mx-mes-sel option {
-      background: #121827; color: #f8fafc;
-    }
-    [data-theme="light"] .mx-mes-sel option {
-      background: #ffffff; color: #0f172a;
-    }
+    .mx-mes-sel option { background: #121827; color: #f8fafc; }
+    [data-theme="light"] .mx-mes-sel option { background: #ffffff; color: #0f172a; }
 
-    /* Banner Interativo Estilo Google Finance */
     .gf-range-banner {
       display: none; position: absolute; top: 8px; left: 12px; z-index: 10;
       background: var(--surface); border: 1px solid var(--primary);
       padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
-      box-shadow: var(--shadow); pointer-events: none;
+      box-shadow: var(--shadow);
     }
 
     .progress-wrap { display: flex; align-items: center; gap: 8px; min-width: 110px; }
@@ -235,7 +228,6 @@
       .sim-box { grid-template-columns: 1fr; }
     }
 
-    /* Barra Inferior Fixa com 6 Ícones + Nomes Curtos Lado a Lado (Sem Deslizar) */
     @media (max-width: 767px) {
       html, body { overflow-x: hidden; max-width: 100vw; }
       .brand { display: none; }
@@ -391,13 +383,12 @@
         <div class="card-header">
           <span class="card-title">🚀 Raio-X da Jornada: Patrimônio Total vs. Renda do Trabalho (Acumulado)</span>
         </div>
-                <div class="chart-box" style="height:240px;touch-action:pan-y;user-select:none;">
+        <div class="chart-box" style="height:240px;touch-action:pan-y;user-select:none;">
           <div id="gf-banner-jornada" class="gf-range-banner val-sensitive"></div>
           <canvas id="chartJornada"></canvas>
         </div>
       </div>
     </section>
-
     <!-- 2. CONTAS -->
     <section id="sec-contas" class="section">
       <div class="card card-hero" id="box-aporte-rapido" style="display:none;margin-bottom:20px;">
@@ -534,7 +525,7 @@
       </div>
     </section>
 
-    <!-- 3. SALÁRIO (PAGUE MENOS) -->
+    <!-- 3. SALÁRIO -->
     <section id="sec-salarios" class="section">
       <div class="card" style="margin-bottom:20px;">
         <div class="card-header"><span class="card-title">Lançar Nova Quinzena / Extra</span></div>
@@ -571,7 +562,7 @@
 
       <div class="card" style="margin-bottom:20px;">
         <div class="card-header"><span class="card-title">Histórico Mensal Consolidado</span></div>
-                <div class="chart-box" style="touch-action:pan-y;user-select:none;">
+        <div class="chart-box" style="touch-action:pan-y;user-select:none;">
           <div id="gf-banner-salarios" class="gf-range-banner val-sensitive"></div>
           <canvas id="chartSalarios"></canvas>
         </div>
@@ -606,8 +597,7 @@
         </div>
       </div>
     </section>
-
-    <!-- 4. RENDIMENTOS (ULTRA LIMPO: RESUMO + DETALHAMENTO SEM OBS REPETITIVAS) -->
+    <!-- 4. RENDIMENTOS -->
     <section id="sec-lucros" class="section">
       <div class="card card-hero" style="margin-bottom:20px;">
         <div class="card-header">
@@ -617,7 +607,7 @@
             <button type="button" class="chip" id="btn-lucro-3m" onclick="setFiltroPeriodoLucro('3M')">3M</button>
             <button type="button" class="chip" id="btn-lucro-6m" onclick="setFiltroPeriodoLucro('6M')">6M</button>
             <button type="button" class="chip" id="btn-lucro-ano" onclick="setFiltroPeriodoLucro('ANO')">Ano</button>
-            <select id="lucro-mes-filtro" onchange="setFiltroPeriodoLucro(this.value)" style="padding:5px 10px;font-size:12px;border-radius:999px;"></select>
+            <select id="lucro-mes-filtro" class="mx-mes-sel" onchange="setFiltroPeriodoLucro(this.value)"></select>
           </div>
         </div>
         <div class="grid-4" style="margin-bottom:14px;">
@@ -691,7 +681,7 @@
       <div class="grid-2" id="grid-metas-cards"></div>
     </section>
 
-    <!-- 6. ANÁLISES (TERMÔMETRO + BOLA DE NEVE + RANKING + SIMULADOR) -->
+    <!-- 6. ANÁLISES -->
     <section id="sec-analises" class="section">
       <div class="card" style="margin-bottom:20px;">
         <div class="card-header">
@@ -710,7 +700,15 @@
         </div>
       </div>
 
-         <div class="card">
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-header"><span class="card-title">❄️ Bola de Neve dos Juros (Mês a Mês)</span></div>
+          <div class="chart-box" style="height:230px;touch-action:pan-y;user-select:none;">
+            <div id="gf-banner-juros" class="gf-range-banner val-sensitive"></div>
+            <canvas id="chartJurosMensal"></canvas>
+          </div>
+        </div>
+        <div class="card">
           <div class="card-header">
             <span class="card-title">🏆 Ranking de Eficiência por Banco</span>
             <div class="chip-group">
@@ -742,6 +740,7 @@
       </div>
     </section>
   </main>
+
   <!-- MODAL RETROSPECTIVA -->
   <div id="modal-retro" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;align-items:center;justify-content:center;padding:16px;">
     <div class="card" style="width:100%;max-width:760px;max-height:90vh;overflow-y:auto;border:1px solid var(--primary);position:relative;">
@@ -828,10 +827,9 @@
     let kpiPatMesSel = "ATUAL";
     let visaoMesSel = "ATUAL";
     let filtroLucroPeriodo = "MES_ATUAL";
+    let filtroRankingPeriodo = "MES_ATUAL";
     let deferredPrompt = null;
-    let dragStartIdx = null;
-    let dragEndIdx = null;
-    let isDraggingEvol = false;
+    const dragStates = {};
 
     const fmtBRL = (v) => "R$ " + Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const fmtPct = (v) => (Number(v || 0) * 100).toFixed(1).replace(".", ",") + "%";
@@ -846,7 +844,7 @@
 
     function getFilaOffline() {
       try { return JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || "[]"); }
-      catch (e) { return []; }
+      catch (e) { return new Array(); }
     }
 
     function setFilaOffline(arr) {
@@ -872,7 +870,7 @@
       const fila = getFilaOffline();
       if (fila.length === 0) return carregarDados();
       showToast("Reenviando " + fila.length + " item(ns) da fila offline...");
-      const restantes = [];
+      const restantes = new Array();
       for (const item of fila) {
         try {
           const r = await fetch(API_URL, {
@@ -934,8 +932,8 @@
       document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
       document.getElementById("sec-" + id).classList.add("active");
       btn.classList.add("active");
-      const lbl = btn.querySelector(".nav-lbl");
-      document.getElementById("header-title").textContent = lbl ? lbl.textContent : btn.textContent.replace(/^[^\s]+\s/, "");
+      const spans = btn.querySelectorAll("span");
+      document.getElementById("header-title").textContent = spans.length > 1 ? spans[1].textContent : btn.textContent.replace(/^[^\s]+\s/, "");
     }
 
     function toggleTheme() {
@@ -970,13 +968,11 @@
     function setPeriodoChart(meses, btn) {
       periodoMeses = meses;
       document.querySelectorAll("#sec-visao .chip-group .chip").forEach(c => {
-        if (c.id !== "btn-visao-mes-atual" && c.id !== "btn-kpi-pat-atual") c.classList.remove("active");
+        if (c.id !== "btn-visao-mes-atual" && c.id !== "btn-pat-atual") c.classList.remove("active");
       });
       btn.classList.add("active");
-      dragStartIdx = null;
-      dragEndIdx = null;
-      const banner = document.getElementById("evol-drag-banner");
-      if (banner) banner.style.display = "none";
+      limparDragGrafico("chartEvolucao", charts.evol);
+      limparDragGrafico("chartJornada", charts.jornada);
       renderCharts();
     }
 
@@ -1013,10 +1009,10 @@
       const selAporte = document.getElementById("aporte-conta-nome");
       const atual = sel.value;
 
-      const ativas = (DATA.contas || []).filter(c => c.saldo > 0);
+      const ativas = (DATA.contas || new Array()).filter(c => c.saldo > 0);
       const pendentes = ativas.filter(c => !c.fechadaNoMes);
       const fechadas = ativas.filter(c => c.fechadaNoMes);
-      const zeradas = (DATA.contas || []).filter(c => c.saldo === 0);
+      const zeradas = (DATA.contas || new Array()).filter(c => c.saldo === 0);
 
       const statusEl = document.getElementById("checklist-fechamento-status");
       const mesRefCheck = DATA.kpis.mesRefPainel || DATA.kpis.mesVigente;
@@ -1103,9 +1099,7 @@
       }
     }
 
-    let filtroRankingPeriodo = "MES_ATUAL";
-
-    function popularSeletoresMesVisao() {
+          function popularSeletoresMesVisao() {
       if (!DATA) return;
       const hist = DATA.historicoContas || new Array();
       const opts = '<option value="ATUAL">Anteriores ▾</option>' +
@@ -1181,7 +1175,7 @@
         if (banner) banner.style.display = "none";
       } else {
         btnAtual.classList.remove("active");
-        const snap = (DATA.historicoContas || []).find(h => h.mesRef === visaoMesSel);
+        const snap = (DATA.historicoContas || new Array()).find(h => h.mesRef === visaoMesSel);
         if (snap && banner) {
           banner.style.display = "block";
           banner.innerHTML = "📅 Retrato de <b>" + snap.mesRef + "</b>: Patrimônio de <b class='val-sensitive'>" + fmtBRL(snap.patrimonio) + "</b> (" + (snap.evolucao >= 0 ? "+" : "") + fmtBRL(snap.evolucao) + " no mês).";
@@ -1348,16 +1342,17 @@
         const textColor = isLight ? "#64748b" : "#94a3b8";
         const gridColor = isLight ? "rgba(15,23,42,0.06)" : "rgba(255,255,255,0.06)";
         chartJurosInstance = new Chart(document.getElementById("chartJurosMensal"), {
-                  charts.juros = chartJurosInstance;
-        setupDragUniversal(document.getElementById("chartJurosMensal"), () => charts.juros);
           type: "bar",
-          data: { labels: serieJuros.map(s => s.mes), datasets: [{ label: "Juros Colhidos", data: serieJuros.map(s => s.total), backgroundColor: "#10b981", borderRadius: 6 }] },
+          data: { labels: serieJuros.map(s => s.mes), datasets: new Array({ label: "Juros Colhidos", data: serieJuros.map(s => s.total), backgroundColor: "#10b981", borderRadius: 6 }) },
           options: {
             responsive: true, maintainAspectRatio: false,
             plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => isPrivado() ? "R$ •••••" : fmtBRL(ctx.parsed.y) } } },
             scales: { x: { grid: { display: false }, ticks: { color: textColor } }, y: { grid: { color: gridColor }, ticks: { color: textColor, callback: v => isPrivado() ? "••••" : "R$ " + Number(v).toLocaleString("pt-BR") } } }
-          }
+          },
+          plugins: new Array(dragHighlightPlugin)
         });
+        charts.juros = chartJurosInstance;
+        setupDragUniversal(document.getElementById("chartJurosMensal"), () => charts.juros);
       }
 
       document.querySelector("#tbl-lucros tbody").innerHTML = listaRend.map(r => {
@@ -1367,14 +1362,13 @@
         return '<tr><td><b>' + r.mesRef + '</b></td><td>' + r.conta + '</td><td class="val-sensitive">' + saldoAt + '</td><td class="val-sensitive"><span class="badge badge-green">+' + fmtBRL(r.valor) + '</span></td><td>' + r.data + '</td><td style="color:var(--text-muted)">' + (obsLimpa || '<span style="opacity:0.4;">—</span>') + '</td><td><button class="btn btn-sm" onclick="excluirRegistro(\'RENDIMENTOS_CONTAS\', ' + r.rowNum + ')">🗑️</button></td></tr>';
       }).join("");
     }
-
     function renderMetasView() {
       const grid = document.getElementById("grid-metas-cards");
       if (!grid || !DATA) return;
       const pat = DATA.kpis.patrimonioAtual || 0;
-      const ult6 = (DATA.evolucaoPatrimonio || []).slice(-6);
+      const ult6 = (DATA.evolucaoPatrimonio || new Array()).slice(-6);
       const ritmo6m = ult6.length > 0 ? ult6.reduce((acc, h) => acc + (h.evolucao || 0), 0) / ult6.length : (DATA.kpis.mediaMensal || 0);
-      const metas = DATA.metas || [];
+      const metas = DATA.metas || new Array();
       if (metas.length === 0) { grid.innerHTML = '<div class="card" style="color:var(--text-muted);">Nenhuma meta cadastrada ainda.</div>'; return; }
 
       grid.innerHTML = metas.map(m => {
@@ -1394,7 +1388,7 @@
     function renderContasTable() {
       if (!DATA) return;
       const mostrarZeradas = document.getElementById("chk-zeradas").checked;
-      const ordenadas = getContasOrdenadasAgrupadas(DATA.contas || []);
+      const ordenadas = getContasOrdenadasAgrupadas(DATA.contas || new Array());
       const lista = mostrarZeradas ? ordenadas : ordenadas.filter(c => c.saldo > 0);
 
       const contagemPorGrupo = {};
@@ -1406,7 +1400,7 @@
       });
 
       let ultimoGrupo = "";
-      const linhasHTML = [];
+      const linhasHTML = new Array();
 
       lista.forEach(c => {
         const isZerada = c.saldo === 0;
@@ -1452,7 +1446,6 @@
 
       document.querySelector("#tbl-contas tbody").innerHTML = linhasHTML.join("");
     }
-    const dragStates = {};
 
     function limparDragGrafico(canvasId, chartObj) {
       delete dragStates[canvasId];
@@ -1495,13 +1488,13 @@
         const pct = v1 > 0 ? (diff / v1) * 100 : 0;
         const sinal = diff >= 0 ? "+" : "";
         const cor = diff >= 0 ? "var(--green)" : "var(--red)";
+        const keyRef = canvasId === "chartEvolucao" ? "evol" : "jornada";
         banner.style.display = "inline-flex";
         banner.style.alignItems = "center";
         banner.style.gap = "8px";
-        banner.style.pointerEvents = "auto";
         banner.innerHTML =
           "<span>📍 <b>" + l1 + " → " + l2 + ":</b> <span style='color:" + cor + ";font-weight:800;'>" + sinal + fmtBRL(diff) + " (" + sinal + pct.toFixed(1).replace(".", ",") + "%)</span></span>" +
-          "<span onclick=\"limparDragGrafico('" + canvasId + "', charts['" + (canvasId === "chartEvolucao" ? "evol" : "jornada") + "'])\" style='cursor:pointer;opacity:0.7;font-size:11px;'>✖</span>";
+          "<span onclick=\"limparDragGrafico('" + canvasId + "', charts['" + keyRef + "'])\" style='cursor:pointer;opacity:0.7;font-size:11px;'>✖</span>";
       } else {
         let soma = 0;
         for (let k = i1; k <= i2; k++) {
@@ -1513,7 +1506,6 @@
         banner.style.display = "inline-flex";
         banner.style.alignItems = "center";
         banner.style.gap = "8px";
-        banner.style.pointerEvents = "auto";
         banner.innerHTML =
           "<span>📍 <b>" + l1 + " → " + l2 + " (" + qtd + "m):</b> <span style='color:var(--green);font-weight:800;'>" + fmtBRL(soma) + "</span> • Média " + fmtBRL(media) + "/mês</span>" +
           "<span onclick=\"limparDragGrafico('" + canvasId + "', charts['" + keyRef + "'])\" style='cursor:pointer;opacity:0.7;font-size:11px;'>✖</span>";
@@ -1593,7 +1585,6 @@
         ctx.restore();
       }
     };
-
     function renderCharts() {
       if (!DATA || typeof Chart === "undefined") return;
       const isLight = document.documentElement.getAttribute("data-theme") === "light";
@@ -1628,16 +1619,16 @@
       const canvasEvol = document.getElementById("chartEvolucao");
       charts.evol = new Chart(canvasEvol, {
         type: "line",
-        data: { labels: evolFiltrada.map(e => e.mes), datasets: [{ label: "Patrimônio", data: evolFiltrada.map(e => e.total), borderColor: "#ec4899", backgroundColor: "rgba(236,72,153,0.14)", borderWidth: 2.5, pointRadius: 3, fill: true, tension: 0.35 }] },
+        data: { labels: evolFiltrada.map(e => e.mes), datasets: new Array({ label: "Patrimônio", data: evolFiltrada.map(e => e.total), borderColor: "#ec4899", backgroundColor: "rgba(236,72,153,0.14)", borderWidth: 2.5, pointRadius: 3, fill: true, tension: 0.35 }) },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: maskTooltip }, scales: { x: { grid: { display: false }, ticks: { color: textColor } }, y: yAxisConfig } },
-        plugins: [dragHighlightPlugin]
+        plugins: new Array(dragHighlightPlugin)
       });
       setupDragUniversal(canvasEvol, () => charts.evol);
 
       const isSmallScreen = window.innerWidth < 600;
       charts.contas = new Chart(document.getElementById("chartContas"), {
         type: "doughnut",
-        data: { labels: contasDonut.map(c => c.nome), datasets: [{ data: contasDonut.map(c => c.saldo), borderWidth: 0, backgroundColor: ["#ec4899", "#8b5cf6", "#3b82f6", "#10b981", "#f59e0b", "#06b6d4", "#6366f1", "#14b8a6", "#f43f5e", "#eab308"] }] },
+        data: { labels: contasDonut.map(c => c.nome), datasets: new Array({ data: contasDonut.map(c => c.saldo), borderWidth: 0, backgroundColor: new Array("#ec4899", "#8b5cf6", "#3b82f6", "#10b981", "#f59e0b", "#06b6d4", "#6366f1", "#14b8a6", "#f43f5e", "#eab308") }) },
         options: {
           responsive: true, maintainAspectRatio: false, cutout: "64%",
           plugins: {
@@ -1652,14 +1643,14 @@
         type: "bar",
         data: {
           labels: DATA.resumoSalarios.map(s => s.mes),
-          datasets: [
+          datasets: new Array(
             { label: "Salário Regular", data: DATA.resumoSalarios.map(s => s.regular), backgroundColor: "#ec4899", borderRadius: 4 },
             { label: "13º Salário", data: DATA.resumoSalarios.map(s => s.decimo), backgroundColor: "#8b5cf6", borderRadius: 4 },
             { label: "FGTS / Extras", data: DATA.resumoSalarios.map(s => s.fgts), backgroundColor: "#10b981", borderRadius: 4 }
-          ]
+          )
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } }, tooltip: maskTooltip }, scales: { x: { stacked: true, grid: { display: false }, ticks: { color: textColor } }, y: { stacked: true, grid: { color: gridColor }, ticks: yAxisConfig.ticks } } },
-        plugins: [dragHighlightPlugin]
+        plugins: new Array(dragHighlightPlugin)
       });
       setupDragUniversal(canvasSal, () => charts.sal);
 
@@ -1673,13 +1664,13 @@
           type: "line",
           data: {
             labels: evolFiltrada.map(e => e.mes),
-            datasets: [
+            datasets: new Array(
               { label: "Patrimônio Total", data: evolFiltrada.map(e => e.total), borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.12)", borderWidth: 2.5, fill: true, tension: 0.35 },
-              { label: "Salários Acumulados (No Período)", data: serieSalAcum, borderColor: "#ec4899", borderDash: [5, 5], borderWidth: 2, fill: false, tension: 0.35 }
-            ]
+              { label: "Salários Acumulados (No Período)", data: serieSalAcum, borderColor: "#ec4899", borderDash: new Array(5, 5), borderWidth: 2, fill: false, tension: 0.35 }
+            )
           },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor } }, tooltip: maskTooltip }, scales: { x: { grid: { display: false }, ticks: { color: textColor } }, y: yAxisConfig } },
-          plugins: [dragHighlightPlugin]
+          plugins: new Array(dragHighlightPlugin)
         });
         setupDragUniversal(canvasJor, () => charts.jornada);
       }
@@ -1687,7 +1678,9 @@
 
     function renderAll() {
       if (!DATA) return;
-      const { kpis, quinzenas, evolucaoPatrimonio } = DATA;
+      const kpis = DATA.kpis;
+      const quinzenas = DATA.quinzenas;
+      const evolucaoPatrimonio = DATA.evolucaoPatrimonio;
       const mesRefLimpo = kpis.mesRefPainel || kpis.mesVigente;
       document.getElementById("sub-mes").textContent = "📅 Fechamento de Referência: " + mesRefLimpo;
 
@@ -1698,7 +1691,7 @@
       const pctMeta = metaAlvo > 0 ? Math.min(100, (pat / metaAlvo) * 100) : 0;
       const faltaMeta = Math.max(0, metaAlvo - pat);
 
-      const listaEvol = Array.isArray(evolucaoPatrimonio) ? evolucaoPatrimonio : [];
+      const listaEvol = Array.isArray(evolucaoPatrimonio) ? evolucaoPatrimonio : new Array();
       const ult6 = listaEvol.slice(-6);
       const ritmo6m = ult6.length > 0 ? ult6.reduce((acc, item) => acc + (item.evolucao || 0), 0) / ult6.length : kpis.mediaMensal;
       const mesesEst = ritmo6m > 0 ? Math.ceil(faltaMeta / ritmo6m) : 0;
@@ -1726,7 +1719,7 @@
       renderContasTable();
       renderAlertasInteligentes();
 
-      const listaQuinz = Array.isArray(quinzenas) ? quinzenas : [];
+      const listaQuinz = Array.isArray(quinzenas) ? quinzenas : new Array();
       document.querySelector("#tbl-quinzenas tbody").innerHTML = listaQuinz.map(q =>
         '<tr><td style="white-space:normal;"><b>' + q.data + '</b><div style="font-size:11px;color:var(--text-muted);">' + q.obs + '</div></td><td><span class="badge badge-green">' + q.tipo + '</span></td><td class="val-sensitive"><b>' + fmtBRL(q.valor) + '</b></td><td><button class="btn btn-sm" onclick="excluirRegistro(\'SALARIO_QUINZENAS\', ' + q.rowNum + ')" title="Excluir">🗑️</button></td></tr>'
       ).join("");
@@ -1735,10 +1728,12 @@
 
       const mesesMap = {};
       const mesesOrdem = { "jan.": 1, "fev.": 2, "mar.": 3, "abr.": 4, "mai.": 5, "jun.": 6, "jul.": 7, "ago.": 8, "set.": 9, "out.": 10, "nov.": 11, "dez.": 12 };
-      (DATA.resumoSalarios || []).forEach(s => {
+      (DATA.resumoSalarios || new Array()).forEach(s => {
         const p = s.mes.split("/");
-        const ord = (p[1] ? Number("20" + p[1]) : 0) * 100 + (mesesOrdem[p[0]] || 0);
-        mesesMap[s.mes] = { mes: s.mes, total: s.total, ordem: ord, itens: [], countSal: 0 };
+        const mesNome = p.shift() || "";
+        const anoCurto = p.shift() || "0";
+        const ord = Number("20" + anoCurto) * 100 + (mesesOrdem[mesNome] || 0);
+        mesesMap[s.mes] = { mes: s.mes, total: s.total, ordem: ord, itens: new Array(), countSal: 0 };
       });
       [...listaQuinz].reverse().forEach(q => {
         if (mesesMap[q.mesRef]) {
@@ -1766,13 +1761,13 @@
     function renderAlertasInteligentes() {
       const box = document.getElementById("box-alertas-visao");
       if (!box || !DATA) return;
-      const alertas = [];
-      (DATA.contas || []).forEach(c => {
+      const alertas = new Array();
+      (DATA.contas || new Array()).forEach(c => {
         if (c.saldo > 0 && c.pct >= 0.35) alertas.push({ cor: "var(--red)", bg: "var(--red-bg)", texto: "⚠️ Concentração alta: <b>" + c.nome + "</b> representa <b>" + fmtPct(c.pct) + "</b> do patrimônio (" + fmtBRL(c.saldo) + ")." });
       });
       const tetos = { "99 WILL - COFRINHO": 5000, "99 VERA - COFRINHO": 5000, "COFRINHO (MP)": 10000, "PICPAY": 10000, "COFRINHO VIRADA (MP)": 5000, "NUBANK": 5000 };
-      const atingidas = [];
-      (DATA.contas || []).forEach(c => {
+      const atingidas = new Array();
+      (DATA.contas || new Array()).forEach(c => {
         const t = tetos[c.nome.toUpperCase()];
         if (t && c.saldo >= t) atingidas.push(c.nome + " (" + fmtBRL(t) + ")");
       });
@@ -1824,7 +1819,7 @@
       const liq = document.getElementById("nova-conta-liq").value;
       const saldoInicial = Number(document.getElementById("nova-conta-saldo").value || 0);
       if (!nomeNovaConta) return showToast("Digite o nome do banco ou instituição.");
-      let partesTaxa = [];
+      let partesTaxa = new Array();
       if (tipo && tipo !== "Outro") partesTaxa.push(tipo);
       if (cdiVal) partesTaxa.push(cdiVal + "% CDI");
       if (liq) partesTaxa.push(liq);
@@ -1906,9 +1901,9 @@
       const modal = document.getElementById("modal-retro");
       const sel = document.getElementById("retro-ano-sel");
       const anosSet = new Set();
-      (DATA.evolucaoPatrimonio || []).forEach(e => {
+      (DATA.evolucaoPatrimonio || new Array()).forEach(e => {
         const m = String(e.mes || "");
-        const ano = m.includes("/") ? m.split("/")[1] : "";
+        const ano = m.includes("/") ? m.split("/").pop() : "";
         if (ano) anosSet.add(ano.length === 2 ? "20" + ano : ano);
       });
       const anos = Array.from(anosSet).sort((a, b) => Number(b) - Number(a));
@@ -1922,14 +1917,14 @@
       if (!DATA) return;
       const anoSel = document.getElementById("retro-ano-sel").value;
       const ano2 = anoSel.slice(-2);
-      const histAno = (DATA.evolucaoPatrimonio || []).filter(e => String(e.mes || "").endsWith("/" + anoSel) || String(e.mes || "").endsWith("/" + ano2));
-      const idxPrimeiro = (DATA.evolucaoPatrimonio || []).indexOf(histAno[0]);
+      const histAno = (DATA.evolucaoPatrimonio || new Array()).filter(e => String(e.mes || "").endsWith("/" + anoSel) || String(e.mes || "").endsWith("/" + ano2));
+      const idxPrimeiro = (DATA.evolucaoPatrimonio || new Array()).indexOf(histAno[0]);
       const patBase = idxPrimeiro > 0 ? DATA.evolucaoPatrimonio[idxPrimeiro - 1].total : (histAno[0] ? histAno[0].total : 0);
       const patFinal = histAno.length > 0 ? histAno[histAno.length - 1].total : 0;
       const crescAno = patFinal - patBase;
       const pctAno = patBase > 0 ? (crescAno / patBase) * 100 : 0;
-      const salAno = (DATA.resumoSalarios || []).filter(s => String(s.mes || "").endsWith("/" + ano2)).reduce((acc, s) => acc + (s.total || 0), 0);
-      const jurosAno = (DATA.rendimentos || []).filter(r => String(r.mesRef || "").endsWith("/" + ano2)).reduce((acc, r) => acc + (r.valor || 0), 0);
+      const salAno = (DATA.resumoSalarios || new Array()).filter(s => String(s.mes || "").endsWith("/" + ano2)).reduce((acc, s) => acc + (s.total || 0), 0);
+      const jurosAno = (DATA.rendimentos || new Array()).filter(r => String(r.mesRef || "").endsWith("/" + ano2)).reduce((acc, r) => acc + (r.valor || 0), 0);
 
       document.getElementById("retro-ini").textContent = fmtBRL(patBase);
       document.getElementById("retro-fim").textContent = fmtBRL(patFinal);
@@ -1946,7 +1941,7 @@
         const valoresSerie = modoRetro === "ganho" ? histAno.map(h => h.evolucao) : histAno.map(h => h.total);
         chartRetroInstance = new Chart(document.getElementById("chartRetro"), {
           type: "bar",
-          data: { labels: histAno.map(h => h.mes), datasets: [{ label: modoRetro === "ganho" ? "Ganho no Mês" : "Patrimônio", data: valoresSerie, backgroundColor: histAno.map(h => h.evolucao >= 0 ? "#10b981" : "#f43f5e"), borderRadius: 6 }] },
+          data: { labels: histAno.map(h => h.mes), datasets: new Array({ label: modoRetro === "ganho" ? "Ganho no Mês" : "Patrimônio", data: valoresSerie, backgroundColor: histAno.map(h => h.evolucao >= 0 ? "#10b981" : "#f43f5e"), borderRadius: 6 }) },
           options: {
             responsive: true, maintainAspectRatio: false,
             plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => isPrivado() ? "R$ •••••" : fmtBRL(ctx.parsed.y) } } },
@@ -1961,9 +1956,9 @@
       const modal = document.getElementById("modal-ir");
       const sel = document.getElementById("ir-ano-sel");
       const anosSet = new Set();
-      (DATA.evolucaoPatrimonio || []).forEach(e => {
+      (DATA.evolucaoPatrimonio || new Array()).forEach(e => {
         const m = String(e.mes || "");
-        const ano = m.includes("/") ? m.split("/")[1] : "";
+        const ano = m.includes("/") ? m.split("/").pop() : "";
         if (ano) anosSet.add(ano.length === 2 ? "20" + ano : ano);
       });
       const anos = Array.from(anosSet).sort((a, b) => Number(b) - Number(a));
@@ -1977,11 +1972,11 @@
       if (!DATA) return;
       const anoSel = document.getElementById("ir-ano-sel").value;
       const ano2 = anoSel.slice(-2);
-      const salAno = (DATA.resumoSalarios || []).filter(s => String(s.mes || "").endsWith("/" + ano2)).reduce((acc, s) => acc + (s.total || 0), 0);
-      const jurosAno = (DATA.rendimentos || []).filter(r => String(r.mesRef || "").endsWith("/" + ano2)).reduce((acc, r) => acc + (r.valor || 0), 0);
+      const salAno = (DATA.resumoSalarios || new Array()).filter(s => String(s.mes || "").endsWith("/" + ano2)).reduce((acc, s) => acc + (s.total || 0), 0);
+      const jurosAno = (DATA.rendimentos || new Array()).filter(r => String(r.mesRef || "").endsWith("/" + ano2)).reduce((acc, r) => acc + (r.valor || 0), 0);
       document.getElementById("ir-sal-total").textContent = fmtBRL(salAno);
       document.getElementById("ir-rend-total").textContent = fmtBRL(jurosAno);
-      const ativas = (DATA.contas || []).filter(c => c.saldo > 0);
+      const ativas = (DATA.contas || new Array()).filter(c => c.saldo > 0);
       document.querySelector("#tbl-ir-bens tbody").innerHTML = ativas.map(c =>
         '<tr><td><b>' + c.nome + '</b></td><td style="color:var(--text-muted);font-size:12px;">' + (c.taxa || 'Saldo em Conta / Aplicação') + '</td><td class="val-sensitive"><b>' + fmtBRL(c.saldo) + '</b></td></tr>'
       ).join("");
@@ -1990,8 +1985,8 @@
     function copiarTextoIR() {
       if (!DATA) return;
       const anoSel = document.getElementById("ir-ano-sel").value;
-      const ativas = (DATA.contas || []).filter(c => c.saldo > 0);
-      let linhas = ["RESUMO IR " + anoSel + " - WILLYANE", "Bens e Direitos (31/12):"];
+      const ativas = (DATA.contas || new Array()).filter(c => c.saldo > 0);
+      let linhas = new Array("RESUMO IR " + anoSel + " - WILLYANE", "Bens e Direitos (31/12):");
       ativas.forEach(c => linhas.push("- " + c.nome + " (" + (c.taxa || "Aplicação") + "): " + fmtBRL(c.saldo)));
       linhas.push("Total Patrimônio: " + fmtBRL(DATA.kpis.patrimonioAtual));
       linhas.push("Rendimentos Pague Menos: " + document.getElementById("ir-sal-total").textContent);
@@ -2012,9 +2007,9 @@
       const pctJurosVal = k.pctRendimentoPuro > 0 ? k.pctRendimentoPuro : (k.pctRendimentoRef || 0);
       const pctJuros = (pctJurosVal * 100).toFixed(2).replace(".", ",");
       const mesRefResumo = k.mesRefPainel || k.mesVigente;
-      const salMes = (DATA.quinzenas || []).filter(q => q.mesRef === mesRefResumo).reduce((acc, q) => acc + (q.valor || 0), 0);
+      const salMes = (DATA.quinzenas || new Array()).filter(q => q.mesRef === mesRefResumo).reduce((acc, q) => acc + (q.valor || 0), 0);
 
-      const msg = [
+      const msg = new Array(
         "📊 *FECHAMENTO PATRIMONIAL — " + mesRefResumo.toUpperCase() + "*",
         "",
         "💰 *Patrimônio Total:* " + fmtBRL(pat),
@@ -2024,7 +2019,7 @@
         "🎯 *Meta R$ " + (metaAlvo / 1000) + "k:* " + pctMeta + "% concluída!",
         "",
         "_Atualizado no Painel Willyane 🚀_"
-      ].join("\n");
+      ).join("\n");
 
       navigator.clipboard.writeText(msg).then(() => showToast("📲 Resumo copiado! Só colar no WhatsApp da Willyane.")).catch(() => showToast("Não foi possível copiar."));
     }
