@@ -1462,6 +1462,23 @@
       }).join("");
     }
 
+        function formatarBadgeVencimento(c) {
+      if (!c || !c.statusAlerta || c.statusAlerta === "Sem vencimento") return "";
+      if (c.statusAlerta === "VENCIDO") {
+        return ' <span class="badge badge-red" style="margin-left:5px;">🚨 VENCIDO</span>';
+      }
+      if (c.statusAlerta === "VENCE EM BREVE") {
+        const d = c.diasParaVencer !== "" && c.diasParaVencer !== null ? c.diasParaVencer + "d" : "breve";
+        return ' <span class="badge" style="margin-left:5px;background:rgba(245,158,11,0.16);color:#fbbf24;">⏳ Vence em ' + d + '</span>';
+      }
+      if (c.statusAlerta === "OK" && c.vencimento && c.vencimento !== "Indeterminado") {
+        const dtCurta = String(c.vencimento).slice(0, 5);
+        const diasTxt = c.diasParaVencer !== "" && c.diasParaVencer !== null ? " • " + c.diasParaVencer + "d" : "";
+        return ' <span class="badge badge-green" style="margin-left:5px;opacity:0.85;">📅 ' + dtCurta + diasTxt + '</span>';
+      }
+      return "";
+    }
+
     function renderContasTable() {
       if (!DATA) return;
       const mostrarZeradas = document.getElementById("chk-zeradas").checked;
@@ -1508,10 +1525,11 @@
 
         const statusIcon = isZerada ? "⚪" : (c.fechadaNoMes ? "✅" : "⏳");
         const taxaTag = c.taxa ? ' <span class="badge badge-blue" style="margin-left:6px;">' + c.taxa + '</span>' : '';
+        const vencTag = !isZerada ? formatarBadgeVencimento(c) : '';
 
         linhasHTML.push(
           '<tr>' +
-            '<td>' + statusIcon + ' <b>' + c.nome + '</b>' + taxaTag + '</td>' +
+            '<td>' + statusIcon + ' <b>' + c.nome + '</b>' + taxaTag + vencTag + '</td>' +
             '<td class="val-sensitive"><b>' + fmtBRL(c.saldo) + '</b></td>' +
             '<td>' + vsBadge + '</td>' +
             '<td>' + dyTxt + '</td>' +
@@ -1835,23 +1853,57 @@
       }
     }
 
-    function renderAlertasInteligentes() {
+        function renderAlertasInteligentes() {
       const box = document.getElementById("box-alertas-visao");
       if (!box || !DATA) return;
       const alertas = new Array();
-      (DATA.contas || new Array()).forEach(c => {
-        if (c.saldo > 0 && c.pct >= 0.35) alertas.push({ cor: "var(--red)", bg: "var(--red-bg)", texto: "⚠️ Concentração alta: <b>" + c.nome + "</b> representa <b>" + fmtPct(c.pct) + "</b> do patrimônio (" + fmtBRL(c.saldo) + ")." });
+      const contasAtivas = (DATA.contas || new Array()).filter(c => c.saldo > 0);
+
+      // 1. Alertas de Vencimento / Fim de Prazo Promocional (100% dinâmico da planilha)
+      const vencidas = contasAtivas.filter(c => c.statusAlerta === "VENCIDO");
+      const vencendoBreve = contasAtivas.filter(c => c.statusAlerta === "VENCE EM BREVE");
+
+      if (vencidas.length > 0) {
+        const listaTxt = vencidas.map(c => "<b>" + c.nome + "</b> (" + (c.vencimento || "vencido") + ")").join(", ");
+        alertas.push({
+          cor: "var(--red)",
+          bg: "var(--red-bg)",
+          texto: "🚨 Prazo promocional vencido em <b>" + vencidas.length + " conta(s)</b>: " + listaTxt + "."
+        });
+      }
+
+      if (vencendoBreve.length > 0) {
+        const listaTxt = vencendoBreve.map(c => {
+          const d = c.diasParaVencer !== "" && c.diasParaVencer !== null ? "em " + c.diasParaVencer + "d" : "em breve";
+          return "<b>" + c.nome + "</b> (" + d + ")";
+        }).join(", ");
+        alertas.push({
+          cor: "#fbbf24",
+          bg: "rgba(245, 158, 11, 0.14)",
+          texto: "⏳ Vencimento próximo em <b>" + vencendoBreve.length + " conta(s)</b>: " + listaTxt + "."
+        });
+      }
+
+      // 2. Alerta de Concentração Alta (>= 35% do patrimônio) usando o nome dinâmico da planilha
+      contasAtivas.forEach(c => {
+        if (c.pct >= 0.35) {
+          alertas.push({
+            cor: "var(--red)",
+            bg: "var(--red-bg)",
+            texto: "⚠️ Concentração alta: <b>" + c.nome + "</b> representa <b>" + fmtPct(c.pct) + "</b> do patrimônio (" + fmtBRL(c.saldo) + ")."
+          });
+        }
       });
-      const tetos = { "99 WILL - COFRINHO": 5000, "99 VERA - COFRINHO": 5000, "COFRINHO (MP)": 10000, "PICPAY": 10000, "COFRINHO VIRADA (MP)": 5000, "NUBANK": 5000 };
-      const atingidas = new Array();
-      (DATA.contas || new Array()).forEach(c => {
-        const t = tetos[c.nome.toUpperCase()];
-        if (t && c.saldo >= t) atingidas.push(c.nome + " (" + fmtBRL(t) + ")");
-      });
-      if (atingidas.length > 0) alertas.push({ cor: "var(--blue)", bg: "var(--blue-bg)", texto: "🎯 Teto promocional atingido em <b>" + atingidas.length + " conta(s)</b>: " + atingidas.join(", ") + "." });
-      if (alertas.length === 0) { box.style.display = "none"; return; }
+
+      if (alertas.length === 0) {
+        box.style.display = "none";
+        return;
+      }
+
       box.style.display = "flex";
-      box.innerHTML = alertas.map(a => '<div style="background:' + a.bg + ';color:' + a.cor + ';padding:11px 15px;border-radius:12px;font-size:12.5px;border:1px solid rgba(255,255,255,0.06);">' + a.texto + '</div>').join("");
+      box.innerHTML = alertas.map(a =>
+        '<div style="background:' + a.bg + ';color:' + a.cor + ';padding:11px 15px;border-radius:12px;font-size:12.5px;border:1px solid rgba(255,255,255,0.06);">' + a.texto + '</div>'
+      ).join("");
     }
 
     async function salvarAporteRapido() {
