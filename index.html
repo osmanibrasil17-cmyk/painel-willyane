@@ -1483,19 +1483,19 @@
       }).join("");
     }
 
-        function formatarBadgeVencimento(c) {
+    function formatarBadgeVencimento(c) {
       if (!c || !c.statusAlerta || c.statusAlerta === "Sem vencimento") return "";
       if (c.statusAlerta === "VENCIDO") {
-        return ' <span class="badge badge-red" style="margin-left:5px;">🚨 VENCIDO</span>';
+        return '<span class="badge badge-red" style="padding:2px 7px;font-size:10px;">🚨 VENCIDO</span>';
       }
       if (c.statusAlerta === "VENCE EM BREVE") {
         const d = c.diasParaVencer !== "" && c.diasParaVencer !== null ? c.diasParaVencer + "d" : "breve";
-        return ' <span class="badge" style="margin-left:5px;background:rgba(245,158,11,0.16);color:#fbbf24;">⏳ Vence em ' + d + '</span>';
+        return '<span class="badge" style="padding:2px 7px;font-size:10px;background:rgba(245,158,11,0.16);color:#fbbf24;">⏳ ' + d + '</span>';
       }
       if (c.statusAlerta === "OK" && c.vencimento && c.vencimento !== "Indeterminado") {
         const dtCurta = String(c.vencimento).slice(0, 5);
         const diasTxt = c.diasParaVencer !== "" && c.diasParaVencer !== null ? " • " + c.diasParaVencer + "d" : "";
-        return ' <span class="badge badge-green" style="margin-left:5px;opacity:0.85;">📅 ' + dtCurta + diasTxt + '</span>';
+        return '<span class="badge badge-green" style="padding:2px 7px;font-size:10px;opacity:0.85;">📅 ' + dtCurta + diasTxt + '</span>';
       }
       return "";
     }
@@ -1503,33 +1503,18 @@
     function renderContasTable() {
       if (!DATA) return;
       const mostrarZeradas = document.getElementById("chk-zeradas").checked;
-      const ordenadas = getContasOrdenadasAgrupadas(DATA.contas || new Array());
-      const lista = mostrarZeradas ? ordenadas : ordenadas.filter(c => c.saldo > 0);
-
-      const contagemPorGrupo = {};
-      lista.forEach(c => {
-        if (c.saldo > 0) {
-          const g = c.grupo || "OUTROS";
-          contagemPorGrupo[g] = (contagemPorGrupo[g] || 0) + 1;
-        }
+      const ordenadas = [...(DATA.contas || new Array())].sort((a, b) => {
+        const aAtiva = a.saldo > 0 ? 1 : 0;
+        const bAtiva = b.saldo > 0 ? 1 : 0;
+        if (aAtiva !== bAtiva) return bAtiva - aAtiva;
+        if (b.saldo !== a.saldo) return b.saldo - a.saldo;
+        return a.nome.localeCompare(b.nome);
       });
-
-      let ultimoGrupo = "";
+      const lista = mostrarZeradas ? ordenadas : ordenadas.filter(c => c.saldo > 0);
       const linhasHTML = new Array();
 
       lista.forEach(c => {
         const isZerada = c.saldo === 0;
-        const grupoAtual = isZerada ? "ENCERRADAS / ZERADAS" : (c.grupo || "OUTROS");
-        const deveMostrarHeaderGrupo = isZerada
-          ? (ultimoGrupo !== grupoAtual)
-          : ((contagemPorGrupo[grupoAtual] || 0) >= 2 && ultimoGrupo !== grupoAtual);
-
-        if (deveMostrarHeaderGrupo) {
-          ultimoGrupo = grupoAtual;
-          linhasHTML.push('<tr class="row-group-head"><td colspan="6">🏦 ' + grupoAtual + '</td></tr>');
-        } else if (!isZerada && (contagemPorGrupo[grupoAtual] || 0) < 2) {
-          ultimoGrupo = "";
-        }
 
         let vsBadge = '<span style="color:var(--text-muted)">—</span>';
         if (c.diffMes !== 0) {
@@ -1537,25 +1522,31 @@
           const pctStr = (c.diffPct * 100).toFixed(1).replace(".", ",") + "%";
           const cls = c.diffMes > 0 ? "badge-green" : "badge-red";
           const seta = c.diffMes > 0 ? "▲" : "▼";
-          vsBadge = '<span class="badge ' + cls + ' val-sensitive">' + seta + ' ' + sinal + fmtBRL(c.diffMes) + ' (' + sinal + pctStr + ')</span>';
+          vsBadge = '<span class="badge ' + cls + ' val-sensitive" style="padding:3px 8px;font-size:10.5px;">' + seta + ' ' + sinal + fmtBRL(c.diffMes) + ' (' + sinal + pctStr + ')</span>';
         }
 
         const dyTxt = c.dyMes > 0
-          ? '<span class="badge badge-green"><b>' + (c.dyMes * 100).toFixed(2).replace(".", ",") + '%</b></span>'
+          ? '<span class="badge badge-green" style="padding:3px 8px;font-size:10.5px;"><b>' + (c.dyMes * 100).toFixed(2).replace(".", ",") + '%</b></span>'
           : '<span style="color:var(--text-muted)">—</span>';
 
         const statusIcon = isZerada ? "⚪" : (c.fechadaNoMes ? "✅" : "⏳");
-        const taxaTag = c.taxa ? ' <span class="badge badge-blue" style="margin-left:6px;">' + c.taxa + '</span>' : '';
+        const taxaTag = c.taxa ? '<span class="badge badge-blue" style="padding:2px 7px;font-size:10px;">' + c.taxa + '</span>' : '';
         const vencTag = !isZerada ? formatarBadgeVencimento(c) : '';
+        const subLinha = (taxaTag || vencTag)
+          ? '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;padding-left:20px;">' + taxaTag + vencTag + '</div>'
+          : '';
 
         linhasHTML.push(
           '<tr>' +
-            '<td>' + statusIcon + ' <b>' + c.nome + '</b>' + taxaTag + vencTag + '</td>' +
-            '<td class="val-sensitive"><b>' + fmtBRL(c.saldo) + '</b></td>' +
-            '<td>' + vsBadge + '</td>' +
-            '<td>' + dyTxt + '</td>' +
-            '<td><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:' + Math.min(100, c.pct * 100) + '%"></div></div><span style="font-size:12px;font-weight:600;">' + fmtPct(c.pct) + '</span></div></td>' +
-            '<td><button class="btn btn-sm" onclick="editarContaRapido(\'' + c.nome + '\')">✏️ Fechar</button></td>' +
+            '<td style="padding:9px 10px;white-space:normal;">' +
+              '<div style="font-size:12.5px;line-height:1.25;">' + statusIcon + ' <b>' + c.nome + '</b></div>' +
+              subLinha +
+            '</td>' +
+            '<td class="val-sensitive" style="padding:9px 10px;font-size:12.5px;"><b>' + fmtBRL(c.saldo) + '</b></td>' +
+            '<td style="padding:9px 10px;">' + vsBadge + '</td>' +
+            '<td style="padding:9px 10px;">' + dyTxt + '</td>' +
+            '<td style="padding:9px 10px;"><div class="progress-wrap" style="min-width:85px;"><div class="progress-bar"><div class="progress-fill" style="width:' + Math.min(100, c.pct * 100) + '%"></div></div><span style="font-size:11.5px;font-weight:600;">' + fmtPct(c.pct) + '</span></div></td>' +
+            '<td style="padding:9px 10px;"><button class="btn btn-sm" style="padding:5px 9px;font-size:11.5px;" onclick="editarContaRapido(\'' + c.nome + '\')">✏️ Fechar</button></td>' +
           '</tr>'
         );
       });
